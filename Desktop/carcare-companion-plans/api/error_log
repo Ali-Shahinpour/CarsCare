@@ -1,0 +1,76 @@
+[22-Oct-2026 12:49:37 Asia/Tehran] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [1045] Access denied for user 'carsca_Admin'@'localhost' (using password: YES) in /home/carsca/public_html/api/lib/bootstrap.php:21
+Stack trace:
+#0 /home/carsca/public_html/api/lib/bootstrap.php(21): PDO->__construct()
+#1 /home/carsca/public_html/api/auth/index.php(43): db()
+#2 /home/carsca/public_html/api/index.php(11): require('/home/carsca/pu...')
+#3 {main}
+  thrown in /home/carsca/public_html/api/lib/bootstrap.php on line 21
+[22-Oct-2026 12:55:07 Asia/Tehran] PHP Fatal error:  Uncaught PDOException: SQLSTATE[HY000] [1045] Access denied for user 'carsca_Admin'@'localhost' (using password: YES) in /home/carsca/public_html/api/lib/bootstrap.php:21
+Stack trace:
+#0 /home/carsca/public_html/api/lib/bootstrap.php(21): PDO->__construct()
+#1 /home/carsca/public_html/api/lib/bootstrap.php(135): db()
+#2 /home/carsca/public_html/api/lib/bootstrap.php(141): current_user()
+#3 /home/carsca/public_html/api/auth/index.php(51): require_user()
+#4 /home/carsca/public_html/api/index.php(11): require('/home/carsca/pu...')
+#5 {main}
+  thrown in /home/carsca/public_html/api/lib/bootstrap.php on line 21
+[22-Oct-2026 14:00:55 Asia/Tehran] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'user_id' in 'field list' in /home/carsca/public_html/api/auth/index.php:109
+Stack trace:
+#0 /home/carsca/public_html/api/auth/index.php(109): PDO->prepare()
+#1 /home/carsca/public_html/api/index.php(11): require('/home/carsca/pu...')
+#2 {main}
+  thrown in /home/carsca/public_html/api/auth/index.php on line 109
+[22-Oct-2026 14:18:46 Asia/Tehran] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'user_id' in 'field list' in /home/carsca/public_html/api/auth/index.php:109
+Stack trace:
+#0 /home/carsca/public_html/api/auth/index.php(109): PDO->prepare()
+#1 /home/carsca/public_html/api/index.php(11): require('/home/carsca/pu...')
+#2 {main}
+  thrown in /home/carsca/public_html/api/auth/index.php on line 109
+[22-Oct-2026 14:18:51 Asia/Tehran] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'user_id' in 'field list' in /home/carsca/public_html/api/auth/index.php:109
+Stack trace:
+#0 /home/carsca/public_html/api/auth/index.php(109): PDO->prepare()
+#1 /home/carsca/public_html/api/index.php(11): require('/home/carsca/pu...')
+#2 {main}
+  thrown in /home/carsca/public_html/api/auth/index.php on line 109
+[22-Oct-2026 14:22:01 Asia/Tehran] PHP Fatal error:  Uncaught PDOException: SQLSTATE[42S22]: Column not found: 1054 Unknown column 'code_hash' in 'field list' in /home/carsca/public_html/api/auth/index.php:109
+Stack trace:
+#0 /home/carsca/public_html/api/auth/index.php(109): PDO->prepare()
+#1 /home/carsca/public_html/api/index.php(11): require('/home/carsca/pu...')
+#2 {main}
+  thrown in /home/carsca/public_html/api/auth/index.php on line 109
+[22-Oct-2026 16:44:58 Asia/Tehran] PHP Warning:  stream_socket_enable_crypto(): SSL operation failed with code 1. OpenSSL Error messages:
+error:0A000086:SSL routines::certificate verify failed in /home/carsca/public_html/api/lib/mail.php on line 94
+[22-Oct-2026 16:44:58 Asia/Tehran] SMTP TLS crypto failed
+[22-Oct-2026 16:45:07 Asia/Tehran] PHP Warning:  stream_socket_enable_crypto(): SSL operation failed with code 1. OpenSSL Error messages:
+error:0A000086:SSL routines::certificate verify failed in /home/carsca/public_html/api/lib/mail.php on line 94
+[22-Oct-2026 16:45:07 Asia/Tehran] SMTP TLS crypto failed
+[22-Oct-2026 16:46:10 Asia/Tehran] SMTP STARTTLS crypto failed
+[22-Oct-2026 16:47:55 Asia/Tehran] [MAIL ERROR] Gmail Auth Failed! Response: 535 Incorrect authentication data
+
+[22-Oct-2026 16:50:35 Asia/Tehran] [MAIL ERROR] Gmail Auth Failed! Response: 535 Incorrect authentication data
+
+[22-Oct-2026 16:55:08 Asia/Tehran] [MAIL ERROR] Gmail Auth Failed! Response: 535 Incorrect authentication data
+
+[22-Oct-2026 17:02:09 Asia/Tehran] [SMTP Error] Authentication failed: 535 Incorrect authentication data
+
+[22-Oct-2026 17:04:07 Asia/Tehran] PHP Fatal error:  Uncaught Error: Call to undefined function stream_set_context() in /home/carsca/public_html/api/lib/mail.php:58
+Stack trace:
+#0 /home/carsca/public_html/api/auth/index.php(151): mail_send()
+#1 /home/carsca/public_html/api/index.php(11): require('/home/carsca/pu...')
+#2 {main}
+  thrown in /home/carsca/public_html/api/lib/mail.php on line 58
+[22-Oct-2026 17:04:18 Asia/Tehran] PHP Fatal error:  Uncaught Error: Call to undefined function stream_set_context() in /home/carsca/public_html/api/lib/mail.php:58
+Stack trace:
+#0 /home/carsca/public_html/api/auth/index.php(151): mail_send()
+#1 /home/carsca/public_html/api/index.php(11): require('/home/carsca/pu...')
+#2 {main}
+  thrown in /home/carsca/public_html/api/lib/mail.php on line 58
+[22-Oct-2026 17:04:51 Asia/Tehran] [SMTP Error] Authentication failed: 535 Incorrect authentication data
+
+[22-Oct-2026 17:09:53 Asia/Tehran] [SMTP Error] Authentication failed: 535 Incorrect authentication data
+
+[22-Oct-2026 17:13:14 Asia/Tehran] [SMTP Error] Authentication failed: 535 Incorrect authentication data
+
+[22-Oct-2026 17:14:09 Asia/Tehran] [SMTP Error] Authentication failed: 535 Incorrect authentication data
+
+[22-Oct-2026 17:22:15 Asia/Tehran] SMTP Pass rejected: 535 Incorrect authentication data
