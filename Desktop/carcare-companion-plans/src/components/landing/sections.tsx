@@ -170,7 +170,7 @@ export function RoadJourney() {
   return (
     <div ref={ref} className="relative mx-auto max-w-4xl">
       {/* کیلومترشمار شناور */}
-      <div className="sticky top-24 z-20 mx-auto mb-10 flex w-fit items-center gap-3 rounded-2xl border border-white/10 bg-[#353a43]/85 px-5 py-3 font-mono shadow-[0_0_40px_-10px_rgba(34,211,238,0.6)] backdrop-blur-xl">
+      <div className="sticky top-24 z-20 mx-auto mb-10 flex w-fit items-center gap-3 rounded-2xl border border-white/10 bg-[#353a43]/85 px-5 py-3 font-display tabular-nums shadow-[0_0_40px_-10px_rgba(34,211,238,0.6)] backdrop-blur-xl">
         <Gauge className="size-5 text-cyan-300" />
         <motion.span className="min-w-20 text-center text-xl font-black text-white">{odo}</motion.span>
         <span className="text-xs text-slate-300">کیلومتر</span>
@@ -205,7 +205,7 @@ export function RoadJourney() {
                 <div className="p-5">
                 <div className="flex items-center gap-3">
                   <m.icon className={`size-5 ${m.color}`} />
-                  <span className="rounded-full bg-white/5 px-2.5 py-0.5 font-mono text-[11px] text-slate-300">
+                  <span className="rounded-full bg-white/5 px-2.5 py-0.5 font-display tabular-nums text-[11px] text-slate-300">
                     {m.km === 0 ? "شروع" : `${formatNumber(m.km)} کیلومتر`}
                   </span>
                 </div>
@@ -331,7 +331,7 @@ function StatTile({
         <span className="text-[11px] text-slate-300">{label}</span>
         <Icon className={`size-4 ${tone}`} />
       </div>
-      <p className="mt-3 font-mono text-3xl font-black text-white">
+      <p className="mt-3 font-display tabular-nums text-3xl font-black text-white">
         <CountUp to={value} start={start} />
       </p>
     </div>
@@ -373,7 +373,7 @@ export function StatsBand() {
           transition={{ delay: i * 0.1, duration: 0.6 }}
           className="rounded-3xl border border-white/10 bg-white/[0.06] p-6 text-center"
         >
-          <p className="cc-text-gradient font-mono text-4xl font-black">
+          <p className="cc-text-gradient font-display tabular-nums text-4xl font-black">
             <CountUp to={s.to} start={inView} suffix={s.suffix} />
           </p>
           <p className="mt-2 text-xs text-slate-300">{s.label}</p>

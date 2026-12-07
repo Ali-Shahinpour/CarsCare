@@ -218,7 +218,7 @@ export function UploadProgressPanel({ kind, percent }: { kind: UploadKind; perce
           style={{ width: `${Math.max(4, percent)}%` }}
         />
       </div>
-      <p className="mt-1 text-center font-mono text-xs text-muted-foreground">{toPersianDigits(percent)}٪</p>
+      <p className="mt-1 text-center font-display tabular-nums text-xs text-muted-foreground">{toPersianDigits(percent)}٪</p>
     </div>
   );
 }

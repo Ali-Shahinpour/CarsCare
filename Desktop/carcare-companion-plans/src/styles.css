@@ -2,6 +2,22 @@
 @source "../src";
 @import "tw-animate-css";
 
+/* فونت‌ها روی هاست خود سایت (بدون وابستگی به CDN که در ایران کند/مسدود است) — مجوز OFL */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/vazirmatn-var.woff2") format("woff2-variations"), url("/fonts/vazirmatn-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Estedad";
+  src: url("/fonts/estedad-fd-var.woff2") format("woff2-variations"), url("/fonts/estedad-fd-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /*
@@ -16,7 +32,8 @@
 
 @theme inline {
   --font-sans:
-    Vazirmatn, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    Vazirmatn, Tahoma, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: Estedad, Vazirmatn, Tahoma, ui-sans-serif, system-ui, sans-serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -155,6 +172,19 @@
 
   html[dir="rtl"] {
     letter-spacing: 0;
+  }
+
+  body {
+    font-feature-settings: "kern", "liga", "calt";
+    text-rendering: optimizeLegibility;
+    line-height: 1.75;
+  }
+
+  /* تیترها با فونت نمایشی «استعداد» */
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    line-height: 1.45;
   }
 }
 

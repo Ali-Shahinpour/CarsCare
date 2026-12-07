@@ -199,7 +199,7 @@ export function OilScene() {
 
               {/* گیج سطح روغن */}
               <div className="hidden w-14 shrink-0 flex-col items-center gap-2 pb-12 sm:flex">
-                <motion.span className="font-mono text-sm font-black text-amber-200">{percent}</motion.span>
+                <motion.span className="font-display tabular-nums text-sm font-black text-amber-200">{percent}</motion.span>
                 <div className="relative h-56 w-4 overflow-hidden rounded-full border border-white/20 bg-black/25 shadow-inner">
                   <motion.div
                     style={{ scaleY: level, originY: 1 }}
