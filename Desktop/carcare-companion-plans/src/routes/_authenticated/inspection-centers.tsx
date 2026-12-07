@@ -40,6 +40,17 @@ function InspectionCentersPage() {
         ) : undefined
       }
     >
+      <div className="relative mb-6 h-40 overflow-hidden rounded-2xl md:h-52">
+        <img src="/images/inspection-center.jpg" alt="سالن مرکز معاینه فنی خودرو" className="size-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-l from-black/70 via-black/30 to-transparent" />
+        <div className="absolute inset-y-0 right-0 flex max-w-md flex-col justify-center p-5 text-white">
+          <p className="text-lg font-bold md:text-2xl">قبل از تمام شدن اعتبار، معاینه فنی بگیرید</p>
+          <p className="mt-1 text-xs leading-6 text-white/80 md:text-sm">
+            نزدیک‌ترین مراکز را ببینید و با یک لمس در نشان مسیریابی کنید.
+          </p>
+        </div>
+      </div>
+
       {q.isLoading ? (
         <LoadingState label="در حال پیدا کردن مراکز معاینه فنی اطراف شما..." />
       ) : q.error ? (

@@ -9,7 +9,7 @@ import {
 } from "framer-motion";
 import { BellRing, Droplets, Gauge, MessageSquareText } from "lucide-react";
 import { toPersianDigits } from "@/lib/format";
-import { ArtDefs, Dipstick, OilCap, OilJug, RealisticEngine } from "./realistic-art";
+import { ArtDefs } from "./realistic-art";
 
 /** یک attribute از المان SVG را به یک MotionValue وصل می‌کند (مستقل از نسخه framer-motion) */
 function useAttr<T extends Element>(ref: RefObject<T | null>, attr: string, value: MotionValue<string>) {
@@ -19,20 +19,11 @@ function useAttr<T extends Element>(ref: RefObject<T | null>, attr: string, valu
   useMotionValueEvent(value, "change", (v) => ref.current?.setAttribute(attr, v));
 }
 
-/** اگر عکس واقعی در public وجود داشت true می‌شود */
-function usePhoto(src: string) {
-  const [ok, setOk] = useState(false);
-  useEffect(() => {
-    const img = new Image();
-    img.onload = () => setOk(img.naturalWidth > 0);
-    img.src = src;
-  }, [src]);
-  return ok;
-}
-
-// محل دهانه روغن روی موتور (در صورت استفاده از عکس واقعی، عکس را طوری برش دهید که دهانه همین‌جا باشد)
-const FILL_X = 372;
-const FILL_Y = 192;
+// عکس واقعی موتور و گالن (پس‌زمینه شفاف) و محل ریختن روغن روی درپوش موتور
+const ENGINE = { src: "/images/scene/engine.png", x: 70, y: 210, w: 480, h: 368 };
+const JUG = { src: "/images/scene/oil-jug.png", w: 150, h: 192, spoutX: 26.7, spoutY: 8.9 };
+const FILL_X = 393;
+const FILL_Y = 268;
 
 const STEPS = [
   {
@@ -60,8 +51,6 @@ export function OilScene() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const p = useSpring(scrollYProgress, { stiffness: 120, damping: 28, mass: 0.3 });
-  const enginePhoto = usePhoto("/images/scene/engine.png");
-  const jugPhoto = usePhoto("/images/scene/oil-jug.png");
 
   const [step, setStep] = useState(0);
   const [running, setRunning] = useState(false);
@@ -80,16 +69,7 @@ export function OilScene() {
   const br = useTransform(p, [0, 0.12, 0.24, 0.76, 0.88], [0, -8, -124, -124, 0]);
   const jugT = useTransform([bx, by, br], (v: number[]) => `translate(${v[0]} ${v[1]}) rotate(${v[2]})`);
 
-  // سطح روغن داخل گالن (نوار شفاف کنار گالن) پایین می‌رود
-  const jugLevel = useTransform(p, [0.27, 0.76], [0, 1], { clamp: true });
-  const jugY = useTransform(jugLevel, (v) => String(80 + v * 118));
-  const jugH = useTransform(jugLevel, (v) => String(140 - v * 118));
 
-  // درِ روغن: پیچیده و برداشته می‌شود
-  const cr = useTransform(p, [0.05, 0.14, 0.84, 0.9], [0, -30, -30, 0]);
-  const cy = useTransform(p, [0.05, 0.14, 0.84, 0.9], [FILL_Y, FILL_Y - 34, FILL_Y - 34, FILL_Y]);
-  const cx = useTransform(p, [0.1, 0.17, 0.82, 0.88], [FILL_X, FILL_X + 70, FILL_X + 70, FILL_X]);
-  const capT = useTransform([cx, cy, cr], (v: number[]) => `translate(${v[0]} ${v[1]}) rotate(${v[2]})`);
 
   // جریان روغن (بخشی از مسیر که دیده می‌شود: از start تا end)
   const sStart = useTransform(p, [0.72, 0.77], [0, 1], { clamp: true });
@@ -100,28 +80,19 @@ export function OilScene() {
   // سطح روغن موتور + گیج روغن
   const level = useTransform(p, [0.28, 0.78], [0, 1], { clamp: true });
   const percent = useTransform(level, (v) => `${toPersianDigits(Math.round(v * 100))}٪`);
-  const dipPull = useTransform(p, [0.86, 0.93], [0, 1], { clamp: true });
-  const dipT = useTransform(dipPull, (v) => `translate(214 ${300 - v * 112})`);
   const dipLabelOpacity = useTransform(p, [0.92, 0.95], [0, 1]);
 
   const jugRef = useRef<SVGGElement>(null);
-  const jugLevelRef = useRef<SVGRectElement>(null);
-  const capRef = useRef<SVGGElement>(null);
   const s1 = useRef<SVGPathElement>(null);
   const s2 = useRef<SVGPathElement>(null);
   const s3 = useRef<SVGPathElement>(null);
-  const dipRef = useRef<SVGGElement>(null);
   useAttr(jugRef, "transform", jugT);
-  useAttr(jugLevelRef, "y", jugY);
-  useAttr(jugLevelRef, "height", jugH);
-  useAttr(capRef, "transform", capT);
   for (const r of [s1, s2, s3]) {
     // eslint-disable-next-line react-hooks/rules-of-hooks
     useAttr(r, "stroke-dasharray", dash);
     // eslint-disable-next-line react-hooks/rules-of-hooks
     useAttr(r, "stroke-dashoffset", dashOffset);
   }
-  useAttr(dipRef, "transform", dipT);
 
   const sceneScale = useTransform(p, [0, 0.1], [0.88, 1]);
   const sceneOpacity = useTransform(p, [0, 0.06], [0.4, 1]);
@@ -182,40 +153,20 @@ export function OilScene() {
               <svg viewBox="30 -30 560 610" className="w-full overflow-visible" role="img" aria-label="ریختن روغن موتور در موتور خودرو">
                 <ArtDefs />
 
-                {enginePhoto ? (
-                  <image href="/images/scene/engine.png" x="90" y="160" width="460" height="420" preserveAspectRatio="xMidYMid meet" />
-                ) : (
-                  <RealisticEngine running={running} />
-                )}
-
-                {/* دهانه روغن */}
-                {!enginePhoto && (
-                  <g>
-                    <ellipse cx={FILL_X} cy={FILL_Y + 2} rx="20" ry="7" fill="#08090b" />
-                    <ellipse cx={FILL_X} cy={FILL_Y + 1} rx="20" ry="7" fill="none" stroke="#6b7078" strokeWidth="2" />
-                  </g>
-                )}
-
-                {/* گیج روغن: در انتها بیرون کشیده می‌شود و روغن روی علامت MAX دیده می‌شود */}
-                {!enginePhoto && (
-                  <>
-                    <clipPath id="dip-clip">
-                      <rect x="150" y="0" width="140" height="302" />
-                    </clipPath>
-                    <g clipPath="url(#dip-clip)">
-                      <g ref={dipRef} transform="translate(214 300)">
-                        <Dipstick />
-                      </g>
-                    </g>
-                    <motion.g style={{ opacity: dipLabelOpacity }}>
-                      <path d="M222 268 L262 250 H330" stroke="#34d399" strokeWidth="1.5" fill="none" />
-                      <rect x="262" y="232" width="112" height="22" rx="11" fill="#0f2a22" stroke="#34d399" strokeOpacity="0.6" />
-                      <text x="318" y="247" textAnchor="middle" fontSize="11" fill="#6ee7b7">
-                        سطح روغن: MAX ✓
-                      </text>
-                    </motion.g>
-                  </>
-                )}
+                {/* موتور (عکس واقعی) */}
+                <ellipse cx="310" cy="570" rx="230" ry="16" fill="#000" opacity="0.45" filter="url(#soft-shadow)" />
+                <g className={running ? "cc-engine-idle" : ""}>
+                  <image href={ENGINE.src} x={ENGINE.x} y={ENGINE.y} width={ENGINE.w} height={ENGINE.h} preserveAspectRatio="xMidYMid meet" />
+                </g>
+                {/* برچسب سطح روغن در پایان */}
+                <motion.g style={{ opacity: dipLabelOpacity }}>
+                  <path d={`M${FILL_X - 6} ${FILL_Y + 6} L${FILL_X - 60} ${FILL_Y - 40} H${FILL_X - 150}`} stroke="#34d399" strokeWidth="1.5" fill="none" />
+                  <circle cx={FILL_X - 6} cy={FILL_Y + 6} r="4" fill="#34d399" />
+                  <rect x={FILL_X - 262} y={FILL_Y - 52} width="114" height="24" rx="12" fill="#0f2a22" stroke="#34d399" strokeOpacity="0.6" />
+                  <text x={FILL_X - 205} y={FILL_Y - 36} textAnchor="middle" fontSize="11.5" fill="#6ee7b7">
+                    سطح روغن: MAX ✓
+                  </text>
+                </motion.g>
 
                 {/* جریان روغن براق */}
                 <g>
@@ -240,20 +191,9 @@ export function OilScene() {
                   </g>
                 )}
 
-                {/* درِ روغن */}
-                {!enginePhoto && (
-                  <g ref={capRef} transform={`translate(${FILL_X} ${FILL_Y})`}>
-                    <OilCap />
-                  </g>
-                )}
-
                 {/* گالن روغن */}
                 <g ref={jugRef} transform="translate(600 -300)">
-                  {jugPhoto ? (
-                    <image href="/images/scene/oil-jug.png" x="-55" y="-6" width="140" height="240" preserveAspectRatio="xMidYMin meet" />
-                  ) : (
-                    <OilJug levelRef={jugLevelRef} />
-                  )}
+                  <image href={JUG.src} x={-JUG.spoutX} y={-JUG.spoutY} width={JUG.w} height={JUG.h} preserveAspectRatio="xMinYMin meet" />
                 </g>
               </svg>
 

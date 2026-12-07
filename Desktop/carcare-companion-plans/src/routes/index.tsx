@@ -12,6 +12,7 @@ import {
   CheckList,
   DashboardPreview,
   FeatureGrid,
+  ResaleBanner,
   RoadJourney,
   ScrollProgress,
   SectionTitle,
@@ -159,8 +160,17 @@ function Landing() {
           <FeatureGrid />
         </section>
 
-        <section id="journey" className="relative scroll-mt-20 px-4 py-24">
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,oklch(0.6_0.17_280/0.12),transparent_60%)]" />
+        <section className="px-4 pb-10">
+          <ResaleBanner />
+        </section>
+
+        <section id="journey" className="relative isolate scroll-mt-20 overflow-hidden px-4 py-24">
+          {/* آمپرهای واقعی در پس‌زمینه */}
+          <div
+            className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-cover bg-center opacity-35"
+            style={{ backgroundImage: "url('/images/dashboard-gauges.jpg')" }}
+          />
+          <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-gradient-to-b from-[#30343c]/40 via-[#2c3038]/80 to-[#2b2f37]" />
           <SectionTitle
             kicker="مسیر خودروی شما"
             title={
@@ -208,8 +218,13 @@ function Landing() {
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="cc-glow-border cc-noise relative mx-auto max-w-5xl overflow-hidden rounded-[32px] border border-white/10 bg-gradient-to-br from-[#3d434d] via-[#33373f] to-[#2b3a48] p-10 text-center md:p-16"
+            className="cc-glow-border cc-noise relative isolate mx-auto max-w-5xl overflow-hidden rounded-[32px] border border-white/10 bg-[#2f343c] p-10 text-center md:p-16"
           >
+            <div
+              className="absolute inset-0 -z-10 bg-cover bg-center"
+              style={{ backgroundImage: "url('/images/mercedes-white-sunset.jpg')" }}
+            />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#262a31]/95 via-[#262a31]/75 to-[#262a31]/40" />
             <div className="pointer-events-none absolute -top-24 left-1/2 size-80 -translate-x-1/2 rounded-full bg-cyan-500/20 blur-3xl" />
             <Sparkles className="relative mx-auto size-8 text-amber-300" />
             <h2 className="relative mt-4 text-3xl font-black text-white md:text-5xl">

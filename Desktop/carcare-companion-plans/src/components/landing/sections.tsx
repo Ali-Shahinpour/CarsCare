@@ -152,11 +152,11 @@ function FeatureCard({ feature, index }: { feature: Feature; index: number }) {
 }
 
 /* ---------------- مسیر جاده: ماشین با اسکرول حرکت می‌کند ---------------- */
-const MILESTONES: { km: number; icon: LucideIcon; title: string; text: string; color: string }[] = [
+const MILESTONES: { km: number; icon: LucideIcon; title: string; text: string; color: string; image?: string }[] = [
   { km: 0, icon: Car, title: "خودرو را اضافه کنید", text: "کیلومتر فعلی و مشخصات را وارد کنید؛ کمتر از یک دقیقه.", color: "text-cyan-300" },
   { km: 4500, icon: MessageSquareText, title: "پیامک: تعویض روغن نزدیک است", text: "حدود ۵۰۰ کیلومتر مانده؛ قبل از اینکه دیر شود خبردار می‌شوید.", color: "text-amber-300" },
   { km: 12000, icon: ShieldCheck, title: "سه روز تا تمدید بیمه ثالث", text: "عکس بیمه‌نامه جدید را آپلود کنید و تاریخ بعدی خودکار ثبت شود.", color: "text-emerald-300" },
-  { km: 30000, icon: ClipboardCheck, title: "معاینه فنی", text: "سررسید معاینه فنی را از دست نمی‌دهید؛ بدون جریمه.", color: "text-sky-300" },
+  { km: 30000, icon: ClipboardCheck, title: "معاینه فنی", text: "سه روز مانده به سررسید پیامک می‌گیرید، همراه با لینک نزدیک‌ترین مراکز معاینه فنی روی نشان.", color: "text-sky-300", image: "/images/inspection-center.jpg" },
   { km: 60000, icon: Cog, title: "تسمه تایم", text: "مهم‌ترین و گران‌ترین سرویس؛ مراقب خودرو حواسش هست.", color: "text-rose-300" },
 ];
 
@@ -198,7 +198,11 @@ export function RoadJourney() {
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               className={`relative pr-16 md:w-1/2 ${i % 2 ? "md:mr-auto md:pl-0 md:pr-14" : "md:pl-14 md:pr-0"}`}
             >
-              <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-5 backdrop-blur-xl">
+              <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.06] backdrop-blur-xl">
+                {m.image && (
+                  <img src={m.image} alt={m.title} loading="lazy" className="h-36 w-full object-cover opacity-90" />
+                )}
+                <div className="p-5">
                 <div className="flex items-center gap-3">
                   <m.icon className={`size-5 ${m.color}`} />
                   <span className="rounded-full bg-white/5 px-2.5 py-0.5 font-mono text-[11px] text-slate-300">
@@ -207,6 +211,7 @@ export function RoadJourney() {
                 </div>
                 <h3 className="mt-3 font-bold text-white">{m.title}</h3>
                 <p className="mt-1 text-sm leading-7 text-slate-300">{m.text}</p>
+                </div>
               </div>
             </motion.li>
           ))}
@@ -387,5 +392,44 @@ export function CheckList({ items }: { items: string[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+/* ---------------- بنر ارزش فروش (عکس واقعی با پارالاکس) ---------------- */
+export function ResaleBanner() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const scale = useTransform(scrollYProgress, [0, 1], [1.18, 1]);
+  const x = useTransform(scrollYProgress, [0, 1], ["-6%", "4%"]);
+  const cardY = useTransform(scrollYProgress, [0, 1], [60, -40]);
+  return (
+    <div ref={ref} className="relative mx-auto max-w-6xl overflow-hidden rounded-[32px] border border-white/10">
+      <div className="relative h-[460px] md:h-[520px]">
+        <motion.img
+          src="/images/mercedes-black.jpg"
+          alt="خودروی سواری مشکی"
+          loading="lazy"
+          style={{ scale, x }}
+          className="absolute inset-0 size-full object-cover"
+        />
+        <div className="absolute inset-0 bg-gradient-to-l from-[#2c3038] via-[#2c3038]/70 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#2c3038]/80 via-transparent to-transparent" />
+        <motion.div style={{ y: cardY }} className="absolute inset-y-0 right-0 flex max-w-lg items-center p-6 md:p-12">
+          <div>
+            <p className="mb-3 text-xs font-semibold tracking-widest text-amber-300">ارزش خودروی شما</p>
+            <h3 className="text-2xl font-black leading-snug text-white md:text-4xl">
+              سابقه سرویس کامل، یعنی <span className="cc-text-gradient">فروش بهتر و سریع‌تر</span>
+            </h3>
+            <p className="mt-4 text-sm leading-7 text-slate-200 md:text-base">
+              خریدار به خودرویی که همه سرویس‌ها، تعویض روغن‌ها و تمدیدهایش با تاریخ و کیلومتر ثبت شده
+              بیشتر اعتماد می‌کند. مراقب خودرو این شناسنامه را خودکار برایتان می‌سازد.
+            </p>
+            <div className="mt-6">
+              <CheckList items={["تاریخچه کامل با تاریخ شمسی و کیلومتر", "عکس فاکتورها و مدارک در یک جا", "گزارش هزینه‌ها برای هر خودرو"]} />
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </div>
   );
 }
