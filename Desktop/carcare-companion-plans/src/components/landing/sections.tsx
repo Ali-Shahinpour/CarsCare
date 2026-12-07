@@ -26,6 +26,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { formatNumber, toPersianDigits } from "@/lib/format";
+import { LottieSlot } from "@/components/lottie-slot";
+import { Sedan } from "@/components/upload-animations";
 
 /* ---------------- نوار پیشرفت اسکرول ---------------- */
 export function ScrollProgress() {
@@ -430,6 +432,104 @@ export function ResaleBanner() {
           </div>
         </motion.div>
       </div>
+    </div>
+  );
+}
+
+/* ---------------- هوا خوب است؟ وقت کارواش (پیامک بر اساس پیش‌بینی هوا) ---------------- */
+const WEEK = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"];
+
+function CarWashFallback() {
+  return (
+    <svg viewBox="0 0 320 200" className="w-full" aria-hidden="true">
+      <defs>
+        <radialGradient id="sun-g" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stopColor="#fde68a" />
+          <stop offset="0.6" stopColor="#f59e0b" />
+          <stop offset="1" stopColor="#f59e0b" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <g className="cc-spin-slow" style={{ transformBox: "fill-box", transformOrigin: "center" }}>
+        <circle cx="262" cy="46" r="34" fill="url(#sun-g)" />
+        {Array.from({ length: 10 }, (_, i) => (
+          <rect key={i} x="261" y="2" width="2" height="10" rx="1" fill="#fcd34d" transform={`rotate(${i * 36} 262 46)`} />
+        ))}
+      </g>
+      <circle cx="262" cy="46" r="16" fill="#fde68a" />
+      <rect x="0" y="168" width="320" height="32" fill="#3f444c" />
+      <g transform="translate(66 96) scale(1.7)">
+        <Sedan id="wash" color={["#e5e7eb", "#6b7280"]} />
+      </g>
+      {/* آب و کف */}
+      {Array.from({ length: 9 }, (_, i) => (
+        <circle key={i} cx={80 + i * 20} cy={70} r="2.6" fill="#7dd3fc" className="cc-drop" style={{ animationDelay: `${(i % 4) * 0.22}s` }} />
+      ))}
+      {Array.from({ length: 6 }, (_, i) => (
+        <circle key={`b${i}`} cx={84 + i * 30} cy={150 - (i % 2) * 10} r={4 + (i % 3)} fill="#fff" opacity="0.75" className="cc-float" style={{ animationDuration: `${2 + i * 0.3}s` }} />
+      ))}
+      <path d="M70 64 H250" stroke="#94a3b8" strokeWidth="6" strokeLinecap="round" />
+      <path d="M250 64 V30" stroke="#94a3b8" strokeWidth="6" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function CarWashWeather() {
+  return (
+    <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-2">
+      <motion.div
+        initial={{ opacity: 0, x: 40 }}
+        whileInView={{ opacity: 1, x: 0 }}
+        viewport={{ once: true, margin: "-80px" }}
+        transition={{ duration: 0.7 }}
+      >
+        <p className="mb-3 text-xs font-semibold tracking-widest text-sky-300">هواشناسی هوشمند</p>
+        <h2 className="text-3xl font-black leading-tight text-white md:text-4xl">
+          کارواش بروید، <span className="cc-text-gradient">بدون نگرانی از باران</span>
+        </h2>
+        <p className="mt-4 text-sm leading-8 text-slate-200 md:text-base">
+          مراقب خودرو پیش‌بینی هوای شهر شما را هر روز بررسی می‌کند. وقتی تا یک هفته آینده بارانی در کار نباشد،
+          پیامک می‌دهیم که وقت کارواش است؛ دیگر حمام ماشین با یک رگبار هدر نمی‌رود.
+        </p>
+        <div className="mt-6 grid grid-cols-7 gap-1.5">
+          {WEEK.map((d, i) => (
+            <motion.div
+              key={d}
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 + i * 0.07 }}
+              className="flex flex-col items-center gap-1 rounded-xl border border-white/10 bg-white/[0.06] py-2 text-[10px] text-slate-300"
+            >
+              <span className="text-lg leading-none">☀️</span>
+              {d}
+            </motion.div>
+          ))}
+        </div>
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9, y: 20 }}
+          whileInView={{ opacity: 1, scale: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ delay: 0.8, type: "spring", stiffness: 180, damping: 16 }}
+          className="mt-6 max-w-sm rounded-2xl rounded-br-sm border border-white/10 bg-[#3c414b]/90 p-4 shadow-xl"
+        >
+          <div className="flex items-center gap-2 text-[11px] text-slate-300">
+            <MessageSquareText className="size-4 text-emerald-300" /> پیامک · مراقب خودرو
+          </div>
+          <p className="mt-2 text-sm leading-7 text-white">
+            هوای تهران تا یک هفته آینده آفتابی و بدون باران پیش‌بینی شده؛ با خیال راحت پژو ۲۰۶ شما را به کارواش
+            ببرید، حمامش هدر نمی‌رود!
+          </p>
+        </motion.div>
+      </motion.div>
+      <motion.div
+        initial={{ opacity: 0, scale: 0.92 }}
+        whileInView={{ opacity: 1, scale: 1 }}
+        viewport={{ once: true, margin: "-80px" }}
+        transition={{ duration: 0.8 }}
+        className="rounded-[28px] border border-white/10 bg-gradient-to-b from-sky-400/15 to-white/[0.03] p-6"
+      >
+        <LottieSlot src="/lottie/car-wash.json" className="aspect-[16/10] w-full" fallback={<CarWashFallback />} />
+      </motion.div>
     </div>
   );
 }

@@ -13,6 +13,7 @@ import {
   DashboardPreview,
   FeatureGrid,
   ResaleBanner,
+  CarWashWeather,
   RoadJourney,
   ScrollProgress,
   SectionTitle,
@@ -181,6 +182,10 @@ function Landing() {
             text="اسکرول کنید و ببینید در طول مسیر، مراقب خودرو چه زمانی به شما خبر می‌دهد."
           />
           <RoadJourney />
+        </section>
+
+        <section className="relative px-4 py-24">
+          <CarWashWeather />
         </section>
 
         <section className="relative overflow-hidden px-4 py-28">

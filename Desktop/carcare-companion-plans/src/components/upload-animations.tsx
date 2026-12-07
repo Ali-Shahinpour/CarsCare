@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { toPersianDigits } from "@/lib/format";
+import { LottieSlot } from "@/components/lottie-slot";
 
 /** بدنه سدان (نمای کنار) — جلوی خودرو سمت راست؛ عرض ۱۱۲ */
 export function Sedan({ color, id }: { color: [string, string]; id: string }) {
@@ -207,7 +208,11 @@ export function UploadProgressPanel({ kind, percent }: { kind: UploadKind; perce
   return (
     <div ref={ref} className="overflow-hidden rounded-2xl border bg-gradient-to-b from-muted/40 to-muted/10 p-3">
       <div className="mx-auto max-w-sm">
-        {kind === "insurance" ? <InsuranceCrashAnimation /> : kind === "inspection" ? <InspectionAnimation /> : <DocumentAnimation />}
+        <LottieSlot
+          src={`/lottie/${kind === "insurance" ? "insurance" : kind === "inspection" ? "inspection" : "upload"}.json`}
+          className="aspect-[32/13] w-full"
+          fallback={kind === "insurance" ? <InsuranceCrashAnimation /> : kind === "inspection" ? <InspectionAnimation /> : <DocumentAnimation />}
+        />
       </div>
       <p key={i} className="cc-fade-in mt-1 text-center text-sm font-medium">
         {captions[i]}
