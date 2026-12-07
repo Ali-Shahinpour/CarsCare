@@ -24,9 +24,10 @@ switch ($resource) {
     case 'reminders':
         require __DIR__ . '/reminders/index.php';
         break;
-    case 'documents':
-    case 'vehicle_documents':
-        require __DIR__ . '/documents/index.php';
+    case 'files':
+    case 'uploads':
+        // تصاویر آواتار و مدارک (بیمه‌نامه/معاینه فنی) فقط از طریق PHP و با بررسی مالکیت ارسال می‌شوند
+        require __DIR__ . '/files/index.php';
         break;
     case 'billing':
         require __DIR__ . '/billing/index.php';
@@ -36,6 +37,7 @@ switch ($resource) {
         break;
     case 'health':
         json_response(['success' => true, 'data' => ['status' => 'ok']]);
+        break;
     default:
         error_response('مسیر API پیدا نشد.', 404, 'not_found');
 }

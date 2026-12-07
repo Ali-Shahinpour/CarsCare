@@ -14,6 +14,7 @@ import {
   fetchProfile,
   updateProfile,
   uploadAvatar,
+  fileUrl,
   removeAvatar,
   profileKey,
   changePassword,
@@ -126,7 +127,7 @@ function ProfilePage() {
             <div className="flex items-center gap-4">
               <Avatar className="w-20 h-20 border">
                 <AvatarImage
-                  src={profile.avatar_path ? `/api/uploads/${profile.avatar_path}` : undefined}
+                  src={fileUrl(profile.avatar_path)}
                 />
                 <AvatarFallback className="text-xl font-bold">
                   {profile.full_name ? profile.full_name.charAt(0) : "کاربر"}

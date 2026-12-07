@@ -220,6 +220,7 @@ function json_body_response(array $row): never
 
 require __DIR__ . '/plans.php';
 require __DIR__ . '/sms.php';
+require __DIR__ . '/schema.php';
 
 set_security_headers();
 handle_cors();

@@ -17,7 +17,12 @@ import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { UpgradeCard } from "@/components/upgrade-card";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states";
-import { ReminderDialog, reminderTypeLabel } from "@/components/reminder-dialog";
+import {
+  ReminderDialog,
+  reminderTypeLabel,
+  type ReminderQuickPresetId,
+} from "@/components/reminder-dialog";
+import { AttachmentThumb } from "@/components/attachment-thumb";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -131,6 +136,12 @@ function RemindersContent() {
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editing, setEditing] = useState<Reminder | null>(null);
+  const [preset, setPreset] = useState<ReminderQuickPresetId | null>(null);
+  const openNew = (p: ReminderQuickPresetId | null = null) => {
+    setEditing(null);
+    setPreset(p);
+    setDialogOpen(true);
+  };
 
   const toggleMutation = useMutation({
     mutationFn: ({ id, completed }: { id: string; completed: boolean }) =>
@@ -215,6 +226,7 @@ function RemindersContent() {
                       </p>
                     )}
                   </div>
+                  <AttachmentThumb name={r.attachment_path} />
                   <Badge variant={r.completed ? "secondary" : "default"}>
                     {r.completed ? "انجام شده" : "فعال"}
                   </Badge>
@@ -239,6 +251,7 @@ function RemindersContent() {
                       className="size-8 p-0"
                       onClick={() => {
                         setEditing(r);
+                        setPreset(null);
                         setDialogOpen(true);
                       }}
                       title="ویرایش"
@@ -314,10 +327,7 @@ function RemindersContent() {
                 variant="outline"
                 size="sm"
                 className="h-8 gap-1.5 text-xs bg-background hover:border-emerald-500 hover:text-emerald-600"
-                onClick={() => {
-                  setEditing(null);
-                  setDialogOpen(true);
-                }}
+                onClick={() => openNew("third_party_insurance")}
               >
                 <ShieldCheck className="size-3.5 text-emerald-600" />
                 ثبت بیمه ثالث
@@ -326,10 +336,7 @@ function RemindersContent() {
                 variant="outline"
                 size="sm"
                 className="h-8 gap-1.5 text-xs bg-background hover:border-amber-500 hover:text-amber-600"
-                onClick={() => {
-                  setEditing(null);
-                  setDialogOpen(true);
-                }}
+                onClick={() => openNew("body_insurance")}
               >
                 <ShieldAlert className="size-3.5 text-amber-600" />
                 ثبت بیمه بدنه
@@ -338,10 +345,7 @@ function RemindersContent() {
                 variant="outline"
                 size="sm"
                 className="h-8 gap-1.5 text-xs bg-background hover:border-blue-500 hover:text-blue-600"
-                onClick={() => {
-                  setEditing(null);
-                  setDialogOpen(true);
-                }}
+                onClick={() => openNew("inspection")}
               >
                 <ClipboardCheck className="size-3.5 text-blue-600" />
                 ثبت معاینه فنی
@@ -375,6 +379,7 @@ function RemindersContent() {
         onOpenChange={setDialogOpen}
         reminder={editing}
         vehicles={vehicles}
+        preset={preset}
       />
     </AppShell>
   );

@@ -56,6 +56,8 @@ export type Reminder = {
   target_date: string | null;
   target_mileage: number | null;
   completed: boolean;
+  /** نام فایل پیوست (عکس بیمه‌نامه، کارت معاینه فنی، فاکتور یا PDF) */
+  attachment_path?: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -406,6 +408,31 @@ export async function deleteReminder(id: string): Promise<void> {
   await request<void>(`reminders/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
+}
+
+/** آپلود عکس/PDF مدرک (بیمه‌نامه، معاینه فنی، ...) برای یک یادآور */
+export async function uploadReminderAttachment(id: string, file: File): Promise<Reminder> {
+  const formData = new FormData();
+  formData.append("file", file);
+  return requestForm<Reminder>(`reminders/${encodeURIComponent(id)}/attachment`, {
+    method: "POST",
+    body: formData,
+  });
+}
+
+export async function deleteReminderAttachment(id: string): Promise<Reminder> {
+  return requestForm<Reminder>(`reminders/${encodeURIComponent(id)}/attachment`, {
+    method: "DELETE",
+  });
+}
+
+/** آدرس امن نمایش فایل کاربر (آواتار یا مدرک) */
+export function fileUrl(name: string | null | undefined): string | undefined {
+  return name ? `/api/files/${encodeURIComponent(name)}` : undefined;
+}
+
+export function isPdfFile(name: string | null | undefined): boolean {
+  return !!name && name.toLowerCase().endsWith(".pdf");
 }
 
 // ---------------- Service types ----------------
