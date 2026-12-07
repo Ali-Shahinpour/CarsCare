@@ -6,3 +6,11 @@
 ALTER TABLE profiles ADD COLUMN avatar_path VARCHAR(255) NULL;
 ALTER TABLE maintenance_reminders ADD COLUMN attachment_path VARCHAR(255) NULL;
 ALTER TABLE maintenance_reminders ADD COLUMN sms_sent_at DATETIME NULL;
+
+-- محل سکونت و پیامک‌های اطلاع‌رسانی (کارواش)
+ALTER TABLE profiles ADD COLUMN city VARCHAR(60) NULL;
+ALTER TABLE profiles ADD COLUMN area VARCHAR(120) NULL;
+ALTER TABLE profiles ADD COLUMN lat DECIMAL(8,5) NULL;
+ALTER TABLE profiles ADD COLUMN lng DECIMAL(8,5) NULL;
+ALTER TABLE profiles ADD COLUMN marketing_sms TINYINT(1) NOT NULL DEFAULT 1;
+ALTER TABLE profiles ADD COLUMN last_carwash_sms_at DATETIME NULL;

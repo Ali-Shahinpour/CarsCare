@@ -23,7 +23,7 @@ $notified = 0;
 foreach ($stmt->fetchAll() as $row) {
   $plan = plan_def($row['plan_id']);
   if ($row['phone'])
-    sms_send($row['phone'], 'مراقب خودرو: اشتراک ' . ($plan['name'] ?? '') . ' شما تا ۳ روز دیگر تمام می‌شود. برای حفظ امکانات، از داشبورد تمدید کنید.', 'renewal_reminder');
+    sms_send($row['phone'], sms_text_renewal((string) ($plan['name'] ?? ''), (string) $row['expires_at']), 'renewal_reminder');
   $pdo->prepare('UPDATE subscriptions SET renewal_notified_at=UTC_TIMESTAMP() WHERE id=?')->execute([$row['id']]);
   $notified++;
 }

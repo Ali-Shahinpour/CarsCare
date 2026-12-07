@@ -57,10 +57,10 @@ const MARQUEE = [
 export function ServiceMarquee() {
   const items = [...MARQUEE, ...MARQUEE];
   return (
-    <div className="relative overflow-hidden border-y border-white/5 bg-white/[0.02] py-5 [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
+    <div className="relative overflow-hidden border-y border-white/5 bg-white/[0.05] py-5 [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]">
       <div className="cc-marquee flex w-max gap-10">
         {items.map((t, i) => (
-          <span key={i} className="flex items-center gap-3 whitespace-nowrap text-sm font-medium text-slate-400">
+          <span key={i} className="flex items-center gap-3 whitespace-nowrap text-sm font-medium text-slate-300">
             <Sparkles className="size-3.5 text-amber-300/70" />
             {t}
           </span>
@@ -82,7 +82,7 @@ export function SectionTitle({ kicker, title, text }: { kicker: string; title: R
     >
       <p className="mb-3 text-xs font-semibold tracking-widest text-cyan-300">{kicker}</p>
       <h2 className="text-3xl font-black leading-tight text-white md:text-4xl">{title}</h2>
-      {text && <p className="mt-4 text-sm leading-7 text-slate-400 md:text-base">{text}</p>}
+      {text && <p className="mt-4 text-sm leading-7 text-slate-300 md:text-base">{text}</p>}
     </motion.div>
   );
 }
@@ -138,7 +138,7 @@ function FeatureCard({ feature, index }: { feature: Feature; index: number }) {
         ry.set(0);
       }}
       style={{ rotateX: rx, rotateY: ry, transformPerspective: 900 }}
-      className="group relative overflow-hidden rounded-3xl border border-white/10 bg-slate-900/50 p-6 backdrop-blur-xl transition-colors hover:border-white/20"
+      className="group relative overflow-hidden rounded-3xl border border-white/10 bg-white/[0.06] p-6 backdrop-blur-xl transition-colors hover:border-white/20"
     >
       <motion.div style={{ background: bg }} className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
       <div className={`absolute -left-16 -top-16 size-40 rounded-full bg-gradient-to-br ${feature.tone} to-transparent blur-2xl transition-transform duration-700 group-hover:scale-150`} />
@@ -146,7 +146,7 @@ function FeatureCard({ feature, index }: { feature: Feature; index: number }) {
         <feature.icon className="size-6" />
       </span>
       <h3 className="relative mt-5 text-lg font-bold text-white">{feature.title}</h3>
-      <p className="relative mt-2 text-sm leading-7 text-slate-400">{feature.text}</p>
+      <p className="relative mt-2 text-sm leading-7 text-slate-300">{feature.text}</p>
     </motion.div>
   );
 }
@@ -170,10 +170,10 @@ export function RoadJourney() {
   return (
     <div ref={ref} className="relative mx-auto max-w-4xl">
       {/* کیلومترشمار شناور */}
-      <div className="sticky top-24 z-20 mx-auto mb-10 flex w-fit items-center gap-3 rounded-2xl border border-white/10 bg-slate-950/80 px-5 py-3 font-mono shadow-[0_0_40px_-10px_rgba(34,211,238,0.6)] backdrop-blur-xl">
+      <div className="sticky top-24 z-20 mx-auto mb-10 flex w-fit items-center gap-3 rounded-2xl border border-white/10 bg-[#353a43]/85 px-5 py-3 font-mono shadow-[0_0_40px_-10px_rgba(34,211,238,0.6)] backdrop-blur-xl">
         <Gauge className="size-5 text-cyan-300" />
         <motion.span className="min-w-20 text-center text-xl font-black text-white">{odo}</motion.span>
-        <span className="text-xs text-slate-400">کیلومتر</span>
+        <span className="text-xs text-slate-300">کیلومتر</span>
       </div>
 
       <div className="relative">
@@ -182,7 +182,7 @@ export function RoadJourney() {
           <div className="absolute inset-x-[5px] inset-y-0 bg-[repeating-linear-gradient(to_bottom,rgba(255,255,255,0.35)_0_14px,transparent_14px_28px)]" />
           <motion.div style={{ scaleY: p, originY: 0 }} className="absolute inset-0 rounded-full bg-gradient-to-b from-cyan-400 via-violet-400 to-amber-400 shadow-[0_0_20px_rgba(34,211,238,0.7)]" />
           <motion.div style={{ top: carTop }} className="absolute left-1/2 z-10 -translate-x-1/2 -translate-y-1/2">
-            <span className="flex size-11 items-center justify-center rounded-2xl border border-cyan-300/50 bg-slate-950 text-cyan-300 shadow-[0_0_30px_rgba(34,211,238,0.8)]">
+            <span className="flex size-11 items-center justify-center rounded-2xl border border-cyan-300/50 bg-[#30353d] text-cyan-300 shadow-[0_0_30px_rgba(34,211,238,0.8)]">
               <Car className="size-6" />
             </span>
           </motion.div>
@@ -198,7 +198,7 @@ export function RoadJourney() {
               transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
               className={`relative pr-16 md:w-1/2 ${i % 2 ? "md:mr-auto md:pl-0 md:pr-14" : "md:pl-14 md:pr-0"}`}
             >
-              <div className="rounded-2xl border border-white/10 bg-slate-900/60 p-5 backdrop-blur-xl">
+              <div className="rounded-2xl border border-white/10 bg-white/[0.06] p-5 backdrop-blur-xl">
                 <div className="flex items-center gap-3">
                   <m.icon className={`size-5 ${m.color}`} />
                   <span className="rounded-full bg-white/5 px-2.5 py-0.5 font-mono text-[11px] text-slate-300">
@@ -206,7 +206,7 @@ export function RoadJourney() {
                   </span>
                 </div>
                 <h3 className="mt-3 font-bold text-white">{m.title}</h3>
-                <p className="mt-1 text-sm leading-7 text-slate-400">{m.text}</p>
+                <p className="mt-1 text-sm leading-7 text-slate-300">{m.text}</p>
               </div>
             </motion.li>
           ))}
@@ -231,13 +231,13 @@ export function DashboardPreview() {
     <div ref={ref} className="[perspective:1600px]">
       <motion.div style={{ rotateX, scale, y }} className="relative mx-auto max-w-5xl origin-bottom">
         <motion.div style={{ opacity: glow }} className="absolute -inset-10 -z-10 rounded-[48px] bg-[radial-gradient(ellipse_at_center,rgba(34,211,238,0.25),transparent_65%)] blur-2xl" />
-        <div className="cc-glow-border overflow-hidden rounded-[28px] border border-white/10 bg-slate-950/90 shadow-2xl backdrop-blur-2xl">
+        <div className="cc-glow-border overflow-hidden rounded-[28px] border border-white/10 bg-[#30353d]/95 shadow-2xl backdrop-blur-2xl">
           {/* نوار بالا */}
           <div className="flex items-center gap-2 border-b border-white/5 px-5 py-3">
             <span className="size-3 rounded-full bg-rose-400/80" />
             <span className="size-3 rounded-full bg-amber-400/80" />
             <span className="size-3 rounded-full bg-emerald-400/80" />
-            <span className="mx-auto flex items-center gap-2 rounded-lg bg-white/5 px-4 py-1 text-[11px] text-slate-400">
+            <span className="mx-auto flex items-center gap-2 rounded-lg bg-white/5 px-4 py-1 text-[11px] text-slate-300">
               <LayoutDashboard className="size-3.5" /> carscare.ir/dashboard
             </span>
           </div>
@@ -247,8 +247,8 @@ export function DashboardPreview() {
             <StatTile icon={BellRing} label="یادآور فعال" value={9} tone="text-amber-300" start={inView} />
             <StatTile icon={Receipt} label="هزینه امسال (میلیون تومان)" value={38} tone="text-emerald-300" start={inView} />
 
-            <div className="rounded-2xl border border-white/5 bg-white/[0.03] p-4 md:col-span-3">
-              <div className="mb-4 flex items-center justify-between text-xs text-slate-400">
+            <div className="rounded-2xl border border-white/5 bg-white/[0.06] p-4 md:col-span-3">
+              <div className="mb-4 flex items-center justify-between text-xs text-slate-300">
                 <span className="font-semibold text-slate-200">هزینه نگهداری ماهانه</span>
                 <span>۱۴۰۵</span>
               </div>
@@ -265,7 +265,7 @@ export function DashboardPreview() {
               </div>
             </div>
 
-            <div className="grid gap-2 rounded-2xl border border-white/5 bg-white/[0.03] p-4">
+            <div className="grid gap-2 rounded-2xl border border-white/5 bg-white/[0.06] p-4">
               <span className="text-xs font-semibold text-slate-200">سررسیدهای نزدیک</span>
               {[
                 { icon: Droplets, t: "تعویض روغن", d: "۴۲۰ کیلومتر", c: "text-amber-300" },
@@ -281,7 +281,7 @@ export function DashboardPreview() {
                 >
                   <r.icon className={`size-4 ${r.c}`} />
                   <span className="flex-1 text-slate-200">{r.t}</span>
-                  <span className="text-slate-400">{r.d}</span>
+                  <span className="text-slate-300">{r.d}</span>
                 </motion.div>
               ))}
             </div>
@@ -293,9 +293,9 @@ export function DashboardPreview() {
           initial={{ opacity: 0, scale: 0.6, y: 30 }}
           animate={inView ? { opacity: 1, scale: 1, y: 0 } : {}}
           transition={{ delay: 1.4, type: "spring", stiffness: 180, damping: 14 }}
-          className="absolute -bottom-8 -left-2 hidden w-64 rounded-2xl border border-white/10 bg-slate-900/95 p-3 shadow-[0_20px_60px_-10px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:block md:-left-8"
+          className="absolute -bottom-8 -left-2 hidden w-64 rounded-2xl border border-white/10 bg-[#3c414b]/95 p-3 shadow-[0_20px_60px_-10px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:block md:-left-8"
         >
-          <div className="flex items-center gap-2 text-[11px] text-slate-400">
+          <div className="flex items-center gap-2 text-[11px] text-slate-300">
             <MessageSquareText className="size-4 text-emerald-300" /> پیامک · همین الان
           </div>
           <p className="mt-1.5 text-xs leading-6 text-slate-100">
@@ -321,9 +321,9 @@ function StatTile({
   start: boolean;
 }) {
   return (
-    <div className="rounded-2xl border border-white/5 bg-white/[0.03] p-4">
+    <div className="rounded-2xl border border-white/5 bg-white/[0.06] p-4">
       <div className="flex items-center justify-between">
-        <span className="text-[11px] text-slate-400">{label}</span>
+        <span className="text-[11px] text-slate-300">{label}</span>
         <Icon className={`size-4 ${tone}`} />
       </div>
       <p className="mt-3 font-mono text-3xl font-black text-white">
@@ -366,12 +366,12 @@ export function StatsBand() {
           initial={{ opacity: 0, y: 30 }}
           animate={inView ? { opacity: 1, y: 0 } : {}}
           transition={{ delay: i * 0.1, duration: 0.6 }}
-          className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 text-center"
+          className="rounded-3xl border border-white/10 bg-white/[0.06] p-6 text-center"
         >
           <p className="cc-text-gradient font-mono text-4xl font-black">
             <CountUp to={s.to} start={inView} suffix={s.suffix} />
           </p>
-          <p className="mt-2 text-xs text-slate-400">{s.label}</p>
+          <p className="mt-2 text-xs text-slate-300">{s.label}</p>
         </motion.div>
       ))}
     </div>

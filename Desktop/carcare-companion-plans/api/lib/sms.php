@@ -60,11 +60,16 @@ function sms_send(string $to, string $text, string $purpose = 'general'): bool
     // جایگزینی کلمات «کارکر» با «مراقب خودرو»
     $text = str_replace('کارکر', 'مراقب خودرو', $text);
 
-    // اطمینان از اینکه خط آخر متن پیام حتماً 'لغو11' است
+    // عبارت «لغو11» (الزام خطوط تبلیغاتی). با 'cancel_suffix' => '' در config غیرفعال می‌شود.
     $text = trim($text);
-    $cancelSign = 'لغو11';
-    if (!str_ends_with($text, $cancelSign)) {
-        $text .= "\n" . $cancelSign;
+    $cancelSign = (string) config('sms.cancel_suffix', 'لغو11');
+    if ($cancelSign !== '' && !str_contains($text, $cancelSign)) {
+        // در پیامک کد ورود، خط WebOTP باید آخرین خط بماند تا موبایل کد را خودکار پر کند
+        if (preg_match('/\n(@[^\s]+ #\d+)$/u', $text, $m)) {
+            $text = substr($text, 0, -strlen($m[0])) . "\n" . $cancelSign . "\n" . $m[1];
+        } else {
+            $text .= "\n" . $cancelSign;
+        }
     }
 
     $base = rtrim((string) config('sms.base_url'), '/');

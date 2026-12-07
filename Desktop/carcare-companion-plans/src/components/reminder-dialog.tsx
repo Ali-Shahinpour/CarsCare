@@ -52,6 +52,7 @@ import {
 } from "@/lib/api";
 import { parseJalaliToIso, toJalaliString, todayJalali } from "@/lib/format";
 import { showApiError } from "@/lib/upgrade-toast";
+import { UploadProgressPanel, uploadKindFor } from "@/components/upload-animations";
 
 const REMINDER_TYPES: { value: ReminderType; label: string }[] = [
   { value: "date", label: "فقط تاریخ" },
@@ -164,6 +165,7 @@ export function ReminderDialog({
   const [removeAttachment, setRemoveAttachment] = useState(false);
   const [activePreset, setActivePreset] = useState<QuickPreset | null>(null);
   const [errors, setErrors] = useState<Errors>({});
+  const [uploadPercent, setUploadPercent] = useState<number | null>(null);
 
   const vehicle = vehicles.find((v) => v.id === vehicleId);
 
@@ -198,6 +200,7 @@ export function ReminderDialog({
     setRemoveAttachment(false);
     setActivePreset(null);
     setErrors({});
+    setUploadPercent(null);
     if (!reminder && preset) {
       const p = QUICK_PRESETS.find((x) => x.id === preset);
       if (p) applyPreset(p, vehicles.find((v) => v.id === vId));
@@ -241,12 +244,21 @@ export function ReminderDialog({
       // ذخیره یادآور موفق بوده؛ خطای آپلود جدا اطلاع داده می‌شود تا داده از دست نرود
       let uploadFailed: Error | null = null;
       try {
-        if (file) await uploadReminderAttachment(saved.id, file);
+        if (file) {
+          setUploadPercent(0);
+          // حداقل یک دور کامل انیمیشن نمایش داده می‌شود
+          await Promise.all([
+            uploadReminderAttachment(saved.id, file, setUploadPercent),
+            new Promise((r) => setTimeout(r, 4200)),
+          ]);
+          setUploadPercent(100);
+        }
         else if (removeAttachment && reminder?.attachment_path)
           await deleteReminderAttachment(saved.id);
       } catch (e) {
         uploadFailed = e as Error;
       }
+      setUploadPercent(null);
       return { saved, uploadFailed };
     },
     onSuccess: ({ uploadFailed }) => {
@@ -259,7 +271,10 @@ export function ReminderDialog({
       }
       onOpenChange(false);
     },
-    onError: (e) => showApiError(e as Error),
+    onError: (e) => {
+      setUploadPercent(null);
+      showApiError(e as Error);
+    },
   });
 
   function pickFile(f: File | undefined | null) {
@@ -532,6 +547,12 @@ export function ReminderDialog({
               rows={2}
             />
           </div>
+
+          {uploadPercent !== null && (
+            <div className="sm:col-span-2">
+              <UploadProgressPanel kind={uploadKindFor(title)} percent={uploadPercent} />
+            </div>
+          )}
 
           <DialogFooter className="sm:col-span-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>

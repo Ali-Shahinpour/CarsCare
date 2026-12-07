@@ -23,6 +23,7 @@ import { Route as AuthenticatedMaintenanceRouteImport } from './routes/_authenti
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedRecommendationsRouteImport } from './routes/_authenticated/recommendations'
 import { Route as AuthenticatedRemindersRouteImport } from './routes/_authenticated/reminders'
+import { Route as AuthenticatedInspectionCentersRouteImport } from './routes/_authenticated/inspection-centers'
 import { Route as AuthenticatedVehiclesRouteImport } from './routes/_authenticated/vehicles'
 import { Route as AuthenticatedVehiclesVehicleIdRouteImport } from './routes/_authenticated/vehicles.$vehicleId'
 
@@ -97,6 +98,11 @@ const AuthenticatedRemindersRoute = AuthenticatedRemindersRouteImport.update({
   path: '/reminders',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedInspectionCentersRoute = AuthenticatedInspectionCentersRouteImport.update({
+  id: '/inspection-centers',
+  path: '/inspection-centers',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedVehiclesRoute = AuthenticatedVehiclesRouteImport.update({
   id: '/vehicles',
   path: '/vehicles',
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof AuthenticatedProfileRoute
   '/recommendations': typeof AuthenticatedRecommendationsRoute
   '/reminders': typeof AuthenticatedRemindersRoute
+  '/inspection-centers': typeof AuthenticatedInspectionCentersRoute
   '/vehicles': typeof AuthenticatedVehiclesRouteWithChildren
   '/vehicles/$vehicleId': typeof AuthenticatedVehiclesVehicleIdRoute
 }
@@ -140,6 +147,7 @@ export interface FileRoutesByTo {
   '/profile': typeof AuthenticatedProfileRoute
   '/recommendations': typeof AuthenticatedRecommendationsRoute
   '/reminders': typeof AuthenticatedRemindersRoute
+  '/inspection-centers': typeof AuthenticatedInspectionCentersRoute
   '/vehicles': typeof AuthenticatedVehiclesRouteWithChildren
   '/vehicles/$vehicleId': typeof AuthenticatedVehiclesVehicleIdRoute
 }
@@ -159,6 +167,7 @@ export interface FileRoutesById {
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/recommendations': typeof AuthenticatedRecommendationsRoute
   '/_authenticated/reminders': typeof AuthenticatedRemindersRoute
+  '/_authenticated/inspection-centers': typeof AuthenticatedInspectionCentersRoute
   '/_authenticated/vehicles': typeof AuthenticatedVehiclesRouteWithChildren
   '/_authenticated/vehicles/$vehicleId': typeof AuthenticatedVehiclesVehicleIdRoute
 }
@@ -178,6 +187,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/recommendations'
     | '/reminders'
+    | '/inspection-centers'
     | '/vehicles'
     | '/vehicles/$vehicleId'
   fileRoutesByTo: FileRoutesByTo
@@ -195,6 +205,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/recommendations'
     | '/reminders'
+    | '/inspection-centers'
     | '/vehicles'
     | '/vehicles/$vehicleId'
   id:
@@ -213,6 +224,7 @@ export interface FileRouteTypes {
     | '/_authenticated/profile'
     | '/_authenticated/recommendations'
     | '/_authenticated/reminders'
+    | '/_authenticated/inspection-centers'
     | '/_authenticated/vehicles'
     | '/_authenticated/vehicles/$vehicleId'
   fileRoutesById: FileRoutesById
@@ -326,6 +338,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRemindersRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/inspection-centers': {
+      id: '/_authenticated/inspection-centers'
+      path: '/inspection-centers'
+      fullPath: '/inspection-centers'
+      preLoaderRoute: typeof AuthenticatedInspectionCentersRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/vehicles': {
       id: '/_authenticated/vehicles'
       path: '/vehicles'
@@ -365,6 +384,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedProfileRoute: typeof AuthenticatedProfileRoute
   AuthenticatedRecommendationsRoute: typeof AuthenticatedRecommendationsRoute
   AuthenticatedRemindersRoute: typeof AuthenticatedRemindersRoute
+  AuthenticatedInspectionCentersRoute: typeof AuthenticatedInspectionCentersRoute
   AuthenticatedVehiclesRoute: typeof AuthenticatedVehiclesRouteWithChildren
 }
 
@@ -377,6 +397,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedProfileRoute: AuthenticatedProfileRoute,
   AuthenticatedRecommendationsRoute: AuthenticatedRecommendationsRoute,
   AuthenticatedRemindersRoute: AuthenticatedRemindersRoute,
+  AuthenticatedInspectionCentersRoute: AuthenticatedInspectionCentersRoute,
   AuthenticatedVehiclesRoute: AuthenticatedVehiclesRouteWithChildren,
 }
 

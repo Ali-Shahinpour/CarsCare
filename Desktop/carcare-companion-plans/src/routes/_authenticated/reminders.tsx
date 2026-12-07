@@ -12,6 +12,7 @@ import {
   ClipboardCheck,
   Wrench,
   Sparkles,
+  MapPin,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
@@ -226,6 +227,13 @@ function RemindersContent() {
                       </p>
                     )}
                   </div>
+                  {category.label === "معاینه فنی" && !r.completed && (daysUntil(r.target_date) ?? 999) <= 45 && (
+                    <Button asChild size="sm" variant="outline" className="h-8 gap-1 text-xs">
+                      <Link to="/inspection-centers">
+                        <MapPin className="size-3.5 text-sky-600" /> مراکز نزدیک
+                      </Link>
+                    </Button>
+                  )}
                   <AttachmentThumb name={r.attachment_path} />
                   <Badge variant={r.completed ? "secondary" : "default"}>
                     {r.completed ? "انجام شده" : "فعال"}

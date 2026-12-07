@@ -33,7 +33,7 @@ $today = new DateTimeImmutable('today', new DateTimeZone('UTC'));
 
 $stmt = $pdo->query("
     SELECT r.id, r.user_id, r.vehicle_id, r.title, r.target_date, r.target_mileage, r.reminder_type,
-           v.id AS v_id, v.brand, v.model, v.current_mileage, v.updated_at AS v_updated_at,
+           v.id AS v_id, v.brand, v.model, v.plate_number, v.current_mileage, v.updated_at AS v_updated_at,
            p.phone, p.full_name
       FROM maintenance_reminders r
       JOIN vehicles v ON v.id = r.vehicle_id
@@ -53,23 +53,29 @@ foreach ($stmt->fetchAll() as $r) {
 
     // یادآور ویژه پلن‌های پولی است
     if (!array_key_exists($r['user_id'], $planCache)) {
-        $planCache[$r['user_id']] = !empty(effective_plan($r['user_id'])['reminders']);
+        $plan = effective_plan($r['user_id']);
+        // پیامک فقط برای پلن‌هایی که امکان sms دارند (اگر کلید sms تعریف نشده بود، امکان یادآور ملاک است)
+        $planCache[$r['user_id']] = !empty($plan['reminders']) && !empty($plan['sms'] ?? $plan['reminders']);
     }
     if (!$planCache[$r['user_id']])
         continue;
 
-    $reasons = [];
     $type = $r['reminder_type'];
+    $daysLeft = null;
+    $kmLeft = null;
+    $daysByUsage = null;
+    $due = false;
 
     if (in_array($type, ['date', 'both'], true) && $r['target_date']) {
         $target = new DateTimeImmutable($r['target_date'], new DateTimeZone('UTC'));
-        $daysLeft = (int) $today->diff($target)->format('%r%a');
-        if ($daysLeft <= DAYS_BEFORE) {
-            $reasons[] = $daysLeft < 0 ? 'سررسید گذشته است' : ($daysLeft === 0 ? 'سررسید امروز است' : "{$daysLeft} روز تا سررسید مانده");
+        $d = (int) $today->diff($target)->format('%r%a');
+        if ($d <= DAYS_BEFORE) {
+            $daysLeft = $d;
+            $due = true;
         }
     }
 
-    if (in_array($type, ['mileage', 'both'], true) && $r['target_mileage'] !== null) {
+    if (!$due && in_array($type, ['mileage', 'both'], true) && $r['target_mileage'] !== null) {
         if (!isset($usageCache[$r['v_id']])) {
             $usageCache[$r['v_id']] = vehicle_usage_estimate([
                 'id' => $r['v_id'],
@@ -78,22 +84,19 @@ foreach ($stmt->fetchAll() as $r) {
             ]);
         }
         $u = $usageCache[$r['v_id']];
-        $kmLeft = (int) $r['target_mileage'] - (int) $u['estimated_mileage'];
-        $daysByUsage = ($u['km_per_day'] ?? 0) > 0 ? $kmLeft / $u['km_per_day'] : null;
-        if ($kmLeft <= KM_BEFORE || ($daysByUsage !== null && $daysByUsage <= DAYS_BEFORE)) {
-            $reasons[] = $kmLeft <= 0
-                ? 'طبق تخمین کارکرد، موعد کیلومتری رسیده است'
-                : 'حدود ' . number_format($kmLeft) . ' کیلومتر تا موعد مانده (تخمینی)';
+        $left = (int) $r['target_mileage'] - (int) $u['estimated_mileage'];
+        $byUsage = ($u['km_per_day'] ?? 0) > 0 ? $left / $u['km_per_day'] : null;
+        if ($left <= KM_BEFORE || ($byUsage !== null && $byUsage <= DAYS_BEFORE)) {
+            $kmLeft = $left;
+            $daysByUsage = $byUsage;
+            $due = true;
         }
     }
 
-    if (!$reasons)
+    if (!$due)
         continue;
 
-    $car = trim($r['brand'] . ' ' . $r['model']);
-    $title = $r['title'] ?: 'سرویس دوره‌ای';
-    $text = "مراقب خودرو: موعد «{$title}» خودروی {$car} نزدیک است؛ " . $reasons[0] . ". carscare.ir";
-
+    $text = sms_text_reminder($r, $daysLeft, $kmLeft, $daysByUsage);
     if (sms_send((string) $r['phone'], $text, 'service_reminder')) {
         $pdo->prepare('UPDATE maintenance_reminders SET sms_sent_at = UTC_TIMESTAMP() WHERE id = ?')->execute([$r['id']]);
         $sent++;

@@ -51,7 +51,7 @@ export function Hero({ children }: { children?: ReactNode }) {
           y: bgY,
         }}
       />
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#05070d]/55 via-[#05070d]/65 to-[#05070d]" />
+      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#34373d]/30 via-[#34373d]/55 to-[#34373d]" />
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,oklch(0.6_0.17_215/0.25),transparent_55%),radial-gradient(ellipse_at_bottom_left,oklch(0.7_0.18_60/0.18),transparent_50%)]" />
       <div className="cc-grid-bg absolute inset-0 -z-10" />
 
@@ -122,7 +122,7 @@ export function Hero({ children }: { children?: ReactNode }) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 1.3, duration: 0.8 }}
-            className="mt-10 flex flex-wrap justify-center gap-6 text-xs text-slate-400 lg:justify-start"
+            className="mt-10 flex flex-wrap justify-center gap-6 text-xs text-slate-300 lg:justify-start"
           >
             {["بدون نیاز به نصب", "تقویم شمسی", "اطلاعات کاملاً خصوصی"].map((t) => (
               <span key={t} className="flex items-center gap-1.5">
@@ -138,7 +138,7 @@ export function Hero({ children }: { children?: ReactNode }) {
       {/* نشانگر اسکرول */}
       <motion.div
         style={{ opacity: contentOpacity }}
-        className="absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-[11px] text-slate-400"
+        className="absolute bottom-6 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2 text-[11px] text-slate-300"
       >
         اسکرول کنید
         <span className="flex h-9 w-5 justify-center rounded-full border border-white/25 pt-1.5">
@@ -219,12 +219,12 @@ function FloatingChip({
       transition={{ delay, type: "spring", stiffness: 200, damping: 16 }}
     >
       <div
-        className={`cc-float flex items-center gap-2.5 rounded-2xl border border-white/10 bg-slate-900/70 px-3.5 py-2.5 backdrop-blur-xl ${ring}`}
+        className={`cc-float flex items-center gap-2.5 rounded-2xl border border-white/10 bg-[#3c414b]/80 px-3.5 py-2.5 backdrop-blur-xl ${ring}`}
         style={{ animationDelay: `${delay}s` }}
       >
         <span className="flex size-8 items-center justify-center rounded-xl bg-white/5">{icon}</span>
         <div className="text-start">
-          <p className="text-[11px] text-slate-400">{title}</p>
+          <p className="text-[11px] text-slate-300">{title}</p>
           <p className="text-xs font-bold text-white">{value}</p>
         </div>
       </div>
@@ -252,8 +252,8 @@ function Speedometer({ extraRotate }: { extraRotate: MotionValue<number> }) {
     <svg viewBox="0 0 400 400" className="size-full drop-shadow-[0_30px_60px_rgba(0,0,0,0.6)]">
       <defs>
         <radialGradient id="g-face" cx="50%" cy="45%" r="60%">
-          <stop offset="0%" stopColor="#141b2b" />
-          <stop offset="100%" stopColor="#05070d" />
+          <stop offset="0%" stopColor="#2a303b" />
+          <stop offset="100%" stopColor="#15191f" />
         </radialGradient>
         <linearGradient id="g-arc" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stopColor="#22d3ee" />

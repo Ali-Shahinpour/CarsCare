@@ -129,10 +129,10 @@ if ($action === 'orders' && $orderId !== null) {
         $fresh = find_user_order($order['id'], $user['id']);
         $plan = plan_def($fresh['plan_id']);
         foreach (sms_admin_phones() as $adminPhone) {
-            sms_send($adminPhone, 'مراقب خودرو: اعلام واریز جدید ' . number_format((int) $fresh['amount']) . ' تومان برای پلن ' . ($plan['name'] ?? '') . ' (' . (int) $fresh['months'] . ' ماه). پیگیری: ' . $tracking, 'payment_submitted_admin');
+            sms_send($adminPhone, sms_text_payment_submitted_admin((int) $fresh['amount'], (string) ($plan['name'] ?? ''), (int) $fresh['months'], (string) $tracking), 'payment_submitted_admin');
         }
         if (!empty($user['phone'])) {
-            sms_send((string) $user['phone'], 'مراقب خودرو: اعلام پرداخت شما ثبت شد. بعد از تطبیق واریز، حداکثر طی ۱ ساعت حساب شما فعال می‌شود.', 'payment_submitted_user');
+            sms_send((string) $user['phone'], sms_text_payment_submitted_user(), 'payment_submitted_user');
         }
         json_response(['success' => true, 'data' => ['order' => public_order($fresh), 'payment' => payment_info()]]);
     }

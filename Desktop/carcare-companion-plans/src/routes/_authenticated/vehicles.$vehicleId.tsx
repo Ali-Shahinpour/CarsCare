@@ -9,6 +9,7 @@ import {
   ShieldAlert,
   ClipboardCheck,
   CalendarClock,
+  MapPin,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
@@ -37,7 +38,14 @@ import {
   vehiclesKey,
   type Reminder,
 } from "@/lib/api";
-import { formatCost, formatJalali, formatKm, formatNumber, relativeDayLabel } from "@/lib/format";
+import {
+  daysUntil,
+  formatCost,
+  formatJalali,
+  formatKm,
+  formatNumber,
+  relativeDayLabel,
+} from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/vehicles/$vehicleId")({
   head: () => ({
@@ -301,6 +309,16 @@ function VehicleDetailPage() {
                   >
                     {inspectionReminder ? "ویرایش / آپلود عکس مدرک" : "ثبت یادآور معاینه فنی"}
                   </Button>
+                  {(() => {
+                    const d = daysUntil(inspectionReminder?.target_date);
+                    return d !== null && d <= 45 ? (
+                      <Button asChild size="sm" className="mt-2 h-8 bg-sky-600 text-xs text-white hover:bg-sky-700">
+                        <Link to="/inspection-centers">
+                          <MapPin className="size-3.5" /> مراکز معاینه فنی نزدیک من
+                        </Link>
+                      </Button>
+                    ) : null;
+                  })()}
                 </div>
               </div>
             </CardContent>

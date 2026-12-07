@@ -82,14 +82,14 @@ function Landing() {
   );
 
   return (
-    <div className="dark relative min-h-screen overflow-x-clip bg-[#05070d] text-foreground">
+    <div className="dark cc-graphite relative min-h-screen overflow-x-clip text-foreground">
       <ScrollProgress />
 
       {/* هدر شیشه‌ای */}
       <header
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-all duration-500",
-          scrolled ? "border-b border-white/10 bg-[#05070d]/70 backdrop-blur-xl" : "bg-transparent",
+          scrolled ? "border-b border-white/10 bg-[#2e323a]/75 backdrop-blur-xl" : "bg-transparent",
         )}
       >
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
@@ -208,7 +208,7 @@ function Landing() {
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="cc-glow-border cc-noise relative mx-auto max-w-5xl overflow-hidden rounded-[32px] border border-white/10 bg-gradient-to-br from-slate-900 via-slate-950 to-[#0a1424] p-10 text-center md:p-16"
+            className="cc-glow-border cc-noise relative mx-auto max-w-5xl overflow-hidden rounded-[32px] border border-white/10 bg-gradient-to-br from-[#3d434d] via-[#33373f] to-[#2b3a48] p-10 text-center md:p-16"
           >
             <div className="pointer-events-none absolute -top-24 left-1/2 size-80 -translate-x-1/2 rounded-full bg-cyan-500/20 blur-3xl" />
             <Sparkles className="relative mx-auto size-8 text-amber-300" />
@@ -227,7 +227,7 @@ function Landing() {
       </main>
 
       <footer className="border-t border-white/5 py-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-xs text-slate-500 md:flex-row">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-xs text-slate-400 md:flex-row">
           <span>مراقب خودرو — مدیریت هوشمند سرویس و نگهداری خودرو</span>
           <span className="flex gap-4">
             <Link to="/login" className="hover:text-slate-300">ورود</Link>

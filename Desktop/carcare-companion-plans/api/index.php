@@ -29,6 +29,9 @@ switch ($resource) {
         // تصاویر آواتار و مدارک (بیمه‌نامه/معاینه فنی) فقط از طریق PHP و با بررسی مالکیت ارسال می‌شوند
         require __DIR__ . '/files/index.php';
         break;
+    case 'places':
+        require __DIR__ . '/places/index.php';
+        break;
     case 'billing':
         require __DIR__ . '/billing/index.php';
         break;

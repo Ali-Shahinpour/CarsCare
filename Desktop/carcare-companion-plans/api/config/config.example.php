@@ -50,9 +50,19 @@ return [
         'enabled' => true,
         'base_url' => 'https://rest.payamak-panel.com',
         'send_path' => 'api/SendSMS/SendSMS',
-        'username' => '9215338579',
-        'api_key' => '848c0d2b-12db-4b1f-8793-36231fda51eb',
-        'from' => '50004001338579',
-        'admin_phones' => '09102089242',          // comma separated, e.g. '09120000000'
+        'username' => 'YOUR_MELIPAYAMAK_USERNAME',
+        'api_key' => 'YOUR_MELIPAYAMAK_API_KEY',
+        'from' => 'YOUR_SENDER_NUMBER',
+        'admin_phones' => '',                     // comma separated, e.g. '09120000000'
+        'cancel_suffix' => 'لغو11',               // برای خط خدماتی می‌توانید '' بگذارید
+    ],
+
+    // آدرس سایت برای لینک‌های داخل پیامک
+    'app_url' => 'https://carscare.ir',
+
+    // API نشان برای لیست مراکز معاینه فنی نزدیک (اختیاری؛ از platform.neshan.org — کلید سرویس از نوع service.xxx)
+    // بدون کلید، دکمه «جستجو در نقشه نشان» روی محل کاربر نمایش داده می‌شود.
+    'neshan' => [
+        'api_key' => '',
     ],
 ];

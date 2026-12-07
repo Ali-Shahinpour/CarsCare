@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { takeAfterLogin } from "@/lib/after-login";
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
@@ -60,7 +61,7 @@ function LoginPage() {
       } else {
         await verifyOtp(phone.trim(), code.trim());
         notifyAuthChanged();
-        navigate({ to: "/dashboard", replace: true });
+        navigate({ to: takeAfterLogin() as "/dashboard", replace: true });
       }
     } catch (err) {
       setError((err as Error).message);
@@ -70,7 +71,7 @@ function LoginPage() {
   }
 
   useEffect(() => {
-    if (session) navigate({ to: "/dashboard", replace: true });
+    if (session) navigate({ to: takeAfterLogin() as "/dashboard", replace: true });
   }, [session, navigate]);
 
   async function handleSubmit(event: React.FormEvent) {
@@ -92,7 +93,7 @@ function LoginPage() {
       return;
     }
     setSubmitting(false);
-    navigate({ to: "/dashboard", replace: true });
+    navigate({ to: takeAfterLogin() as "/dashboard", replace: true });
   }
 
   if (sessionLoading || session) {

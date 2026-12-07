@@ -19,7 +19,7 @@ $uploadDir = uploads_dir();
 
 // GET: دریافت مشخصات کاربر
 if ($method === 'GET') {
-    $stmt = db()->prepare('SELECT id, email, full_name, phone, role, avatar_path, created_at, updated_at FROM profiles WHERE id = ? LIMIT 1');
+    $stmt = db()->prepare('SELECT id, email, full_name, phone, role, avatar_path, city, area, lat, lng, marketing_sms, created_at, updated_at FROM profiles WHERE id = ? LIMIT 1');
     $stmt->execute([$user['id']]);
     $row = $stmt->fetch();
 
@@ -51,8 +51,11 @@ if ($method === 'PATCH' || $method === 'PUT') {
 
     db()->prepare('UPDATE profiles SET full_name = ?, phone = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?')
         ->execute([$fullName, $phone, $user['id']]);
+    save_profile_location($user['id'], $data, false);
+    if (array_key_exists('marketing_sms', $data))
+        db()->prepare('UPDATE profiles SET marketing_sms = ? WHERE id = ?')->execute([$data['marketing_sms'] ? 1 : 0, $user['id']]);
 
-    $stmt = db()->prepare('SELECT id, email, full_name, phone, role, avatar_path, created_at, updated_at FROM profiles WHERE id = ? LIMIT 1');
+    $stmt = db()->prepare('SELECT id, email, full_name, phone, role, avatar_path, city, area, lat, lng, marketing_sms, created_at, updated_at FROM profiles WHERE id = ? LIMIT 1');
     $stmt->execute([$user['id']]);
     json_response(['success' => true, 'data' => $stmt->fetch()]);
 }
@@ -107,7 +110,7 @@ if ($method === 'POST') {
     db()->prepare('UPDATE profiles SET avatar_path = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?')
         ->execute([$fileName, $user['id']]);
 
-    $stmt = db()->prepare('SELECT id, email, full_name, phone, role, avatar_path, created_at, updated_at FROM profiles WHERE id = ? LIMIT 1');
+    $stmt = db()->prepare('SELECT id, email, full_name, phone, role, avatar_path, city, area, lat, lng, marketing_sms, created_at, updated_at FROM profiles WHERE id = ? LIMIT 1');
     $stmt->execute([$user['id']]);
     json_response(['success' => true, 'data' => $stmt->fetch()]);
 }

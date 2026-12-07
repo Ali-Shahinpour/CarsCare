@@ -321,3 +321,143 @@
 }
 
 html { scroll-behavior: smooth; }
+
+/* تم طوسی گرافیتی صفحه فرود (به‌جای مشکی) */
+.cc-graphite {
+  --background: oklch(0.29 0.008 255);
+  --foreground: oklch(0.97 0.003 250);
+  --card: oklch(0.34 0.01 255 / 70%);
+  --card-foreground: oklch(0.97 0.003 250);
+  --popover: oklch(0.32 0.01 255);
+  --muted: oklch(0.36 0.01 255);
+  --muted-foreground: oklch(0.8 0.015 255);
+  --secondary: oklch(0.38 0.012 255);
+  --accent: oklch(0.38 0.012 255);
+  --border: oklch(1 0 0 / 14%);
+  --input: oklch(1 0 0 / 18%);
+  background:
+    radial-gradient(1200px 600px at 85% -10%, oklch(0.42 0.04 230 / 55%), transparent 60%),
+    radial-gradient(900px 500px at 0% 40%, oklch(0.4 0.03 60 / 25%), transparent 60%),
+    linear-gradient(180deg, oklch(0.31 0.008 255), oklch(0.27 0.008 255) 50%, oklch(0.25 0.008 255));
+}
+
+@keyframes cc-idle-shake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(0.6px, -0.4px); }
+  50% { transform: translate(-0.5px, 0.5px); }
+  75% { transform: translate(0.4px, 0.3px); }
+}
+@layer utilities {
+  .cc-engine-idle { animation: cc-idle-shake 0.12s linear infinite; }
+  .cc-spin-fast { animation: cc-spin 0.6s linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-engine-idle, .cc-spin-fast { animation: none !important; }
+}
+@keyframes cc-splash {
+  0% { transform: translate(0, 0); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(var(--dx, 0px), -14px); opacity: 0; }
+}
+@layer utilities {
+  .cc-splash { animation: cc-splash 0.6s ease-out infinite; }
+}
+
+/* ================= انیمیشن‌های آپلود مدارک ================= */
+@keyframes cc-road { to { transform: translateX(-32px); } }
+@keyframes cc-car-l {
+  0%, 100% { transform: translateX(0); }
+  30% { transform: translateX(30px); animation-timing-function: ease-out; }
+  34%, 56% { transform: translateX(22px); }
+  82% { transform: translateX(0); }
+}
+@keyframes cc-car-r {
+  0%, 100% { transform: translateX(0); }
+  30% { transform: translateX(-30px); animation-timing-function: ease-out; }
+  34%, 56% { transform: translateX(-22px); }
+  82% { transform: translateX(0); }
+}
+@keyframes cc-shake {
+  0%, 29%, 40%, 100% { transform: translate(0, 0); }
+  31% { transform: translate(-2px, 1px); }
+  33% { transform: translate(2px, -1px); }
+  35% { transform: translate(-1px, 1px); }
+  37% { transform: translate(1px, 0); }
+}
+@keyframes cc-impact {
+  0%, 29% { opacity: 0; transform: scale(0.3); }
+  32% { opacity: 1; transform: scale(1); }
+  42%, 100% { opacity: 0; transform: scale(1.4); }
+}
+@keyframes cc-dent {
+  0%, 30% { opacity: 0; }
+  32%, 60% { opacity: 1; }
+  66%, 100% { opacity: 0; }
+}
+@keyframes cc-shield {
+  0%, 40% { opacity: 0; transform: translateY(-50px) scale(0.7); }
+  48% { opacity: 1; transform: translateY(5px) scale(1.05); }
+  53%, 84% { opacity: 1; transform: translateY(0) scale(1); }
+  94%, 100% { opacity: 0; transform: translateY(-12px) scale(0.9); }
+}
+@keyframes cc-repair {
+  0%, 56% { opacity: 0; transform: scale(0.4); }
+  62% { opacity: 1; transform: scale(1.1); }
+  72%, 100% { opacity: 0; transform: scale(0.6); }
+}
+@keyframes cc-glow-pulse {
+  0%, 100% { opacity: 0.12; transform: scale(0.9); }
+  50% { opacity: 0.35; transform: scale(1.15); }
+}
+@keyframes cc-inspect-car {
+  0% { transform: translateX(-60px); }
+  30%, 70% { transform: translateX(126px); }
+  100% { transform: translateX(360px); }
+}
+@keyframes cc-scan {
+  0%, 30% { opacity: 0; transform: translateY(0); }
+  34% { opacity: 1; }
+  50% { transform: translateY(60px); }
+  66% { opacity: 1; transform: translateY(0); }
+  70%, 100% { opacity: 0; }
+}
+@keyframes cc-tick { 0%, 100% { stroke-dashoffset: 16; } }
+@keyframes cc-tick0 { 0%, 38% { stroke-dashoffset: 16; } 44%, 92% { stroke-dashoffset: 0; } 96%, 100% { stroke-dashoffset: 16; } }
+@keyframes cc-tick1 { 0%, 48% { stroke-dashoffset: 16; } 54%, 92% { stroke-dashoffset: 0; } 96%, 100% { stroke-dashoffset: 16; } }
+@keyframes cc-tick2 { 0%, 58% { stroke-dashoffset: 16; } 64%, 92% { stroke-dashoffset: 0; } 96%, 100% { stroke-dashoffset: 16; } }
+@keyframes cc-pass { 0%, 64% { opacity: 0; transform: scale(0.8); } 70%, 92% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+@keyframes cc-doc {
+  0% { opacity: 0; transform: translate(0, 0) scale(1) rotate(0); }
+  15% { opacity: 1; }
+  70% { opacity: 1; transform: translate(150px, 30px) scale(0.45) rotate(12deg); }
+  100% { opacity: 0; transform: translate(160px, 40px) scale(0.3) rotate(12deg); }
+}
+@keyframes cc-fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+@layer utilities {
+  .cc-road-dash { animation: cc-road 0.7s linear infinite; }
+  .cc-car-left { animation: cc-car-l 4.2s ease-in-out infinite; }
+  .cc-car-right { animation: cc-car-r 4.2s ease-in-out infinite; }
+  .cc-crash-shake { animation: cc-shake 4.2s linear infinite; }
+  .cc-impact { animation: cc-impact 4.2s ease-out infinite; }
+  .cc-dent { animation: cc-dent 4.2s linear infinite; }
+  .cc-shield { animation: cc-shield 4.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  .cc-shield-glow { animation: cc-glow-pulse 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .cc-repair { animation: cc-repair 4.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  .cc-inspect-car { animation: cc-inspect-car 4.5s ease-in-out infinite; }
+  .cc-scan { animation: cc-scan 4.5s ease-in-out infinite; }
+  .cc-tick { stroke-dasharray: 16; stroke-dashoffset: 16; }
+  .cc-tick-0 { animation: cc-tick0 4.5s linear infinite; }
+  .cc-tick-1 { animation: cc-tick1 4.5s linear infinite; }
+  .cc-tick-2 { animation: cc-tick2 4.5s linear infinite; }
+  .cc-pass { animation: cc-pass 4.5s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  .cc-doc-fly { animation: cc-doc 1.8s ease-in-out infinite; }
+  .cc-fade-in { animation: cc-fade-in 0.4s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-road-dash, .cc-car-left, .cc-car-right, .cc-crash-shake, .cc-impact, .cc-dent, .cc-shield,
+  .cc-shield-glow, .cc-repair, .cc-inspect-car, .cc-scan, .cc-tick-0, .cc-tick-1, .cc-tick-2,
+  .cc-pass, .cc-doc-fly { animation-duration: 8s !important; }
+}
+@keyframes cc-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.2px); } }
+@layer utilities { .cc-car-bob { animation: cc-bob 0.35s ease-in-out infinite; } }

@@ -41,12 +41,15 @@ if ($method === 'POST' && $action === 'register') {
 
     $userId = uuid();
     $hash = password_hash($password, PASSWORD_ARGON2ID);
+    ensure_app_schema(); // ALTER باید بیرون از تراکنش اجرا شود
     $pdo->beginTransaction();
     try {
         $pdo->prepare('INSERT INTO users (id,email,password_hash,email_verified_at) VALUES (?,?,?,?)')
             ->execute([$userId, $email, $hash, config('require_email_verification') ? null : gmdate('Y-m-d H:i:s')]);
         $pdo->prepare('INSERT INTO profiles (id,email,full_name,phone) VALUES (?,?,?,?)')
             ->execute([$userId, $email, $fullName, $phone]);
+        // شهر و محل حدودی سکونت (برای اعلان هواشناسی و مراکز معاینه فنی نزدیک)
+        save_profile_location($userId, $data, false);
         $pdo->commit();
     } catch (Throwable $e) {
         $pdo->rollBack();
@@ -231,7 +234,7 @@ if ($method === 'POST' && $action === 'otp-request') {
         $pdo->prepare('DELETE FROM otp_codes WHERE phone=? AND consumed_at IS NULL')->execute([$mobile]);
         $pdo->prepare('INSERT INTO otp_codes (id,phone,user_id,code_hash,expires_at) VALUES (?,?,?,?,UTC_TIMESTAMP() + INTERVAL 2 MINUTE)')
             ->execute([uuid(), $mobile, $matches[0]['id'], password_hash($code, PASSWORD_DEFAULT)]);
-        sms_send($mobile, "کد ورود مراقب خودرو: {$code}\nاین کد ۲ دقیقه معتبر است. آن را در اختیار کسی قرار ندهید.", 'otp_login');
+        sms_send($mobile, sms_text_otp($code), 'otp_login');
     } else {
         $pdo->prepare('INSERT INTO otp_codes (id,phone,user_id,code_hash,expires_at,consumed_at) VALUES (?,?,NULL,?,UTC_TIMESTAMP(),UTC_TIMESTAMP())')
             ->execute([uuid(), $mobile, '-']);

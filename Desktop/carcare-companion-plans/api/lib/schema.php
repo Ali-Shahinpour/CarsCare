@@ -42,6 +42,12 @@ function ensure_app_schema(): void
     ensure_column('profiles', 'avatar_path', 'VARCHAR(255) NULL');
     ensure_column('maintenance_reminders', 'attachment_path', 'VARCHAR(255) NULL');
     ensure_column('maintenance_reminders', 'sms_sent_at', 'DATETIME NULL');
+    ensure_column('profiles', 'city', 'VARCHAR(60) NULL');
+    ensure_column('profiles', 'area', 'VARCHAR(120) NULL');
+    ensure_column('profiles', 'lat', 'DECIMAL(8,5) NULL');
+    ensure_column('profiles', 'lng', 'DECIMAL(8,5) NULL');
+    ensure_column('profiles', 'marketing_sms', 'TINYINT(1) NOT NULL DEFAULT 1');
+    ensure_column('profiles', 'last_carwash_sms_at', 'DATETIME NULL');
 }
 
 /** پوشه امن ذخیره فایل‌های کاربران */
