@@ -96,9 +96,9 @@ if ($method === 'POST' && $action === 'orders' && $orderId !== null && in_array(
     $plan = plan_def($order['plan_id']);
     if ($phone) {
         if ($op === 'approve') {
-            sms_send((string) $phone, 'مراقب خودرو: پرداخت شما تأیید شد و پلن ' . ($plan['name'] ?? '') . ' به مدت ' . (int) $order['months'] . ' ماه فعال شد.', 'payment_approved');
+            sms_send((string) $phone, sms_text_payment_approved((string) ($plan['name'] ?? ''), (int) $order['months'], is_array($result) ? ($result['expires_at'] ?? null) : null), 'payment_approved');
         } else {
-            sms_send((string) $phone, 'مراقب خودرو: واریز اعلام‌شده تطبیق داده نشد. برای پیگیری وارد حساب خود شوید.', 'payment_rejected');
+            sms_send((string) $phone, sms_text_payment_rejected(), 'payment_rejected');
         }
     }
     json_response(['success' => true, 'data' => ['status' => $op === 'approve' ? 'approved' : 'rejected', 'subscription' => $result]]);

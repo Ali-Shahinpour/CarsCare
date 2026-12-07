@@ -98,7 +98,12 @@ function PlanCard({
   const isFree = plan.id === "free";
   const total = plan.prices[String(selected)] ?? plan.monthly_price * selected;
   return (
-    <Card className={cn("flex flex-col rounded-2xl", plan.popular && "border-primary shadow-lg")}>
+    <Card
+      className={cn(
+        "flex flex-col rounded-3xl backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_25px_60px_-20px_rgba(34,211,238,0.45)]",
+        plan.popular && "cc-glow-border border-primary/60 shadow-lg lg:scale-[1.03]",
+      )}
+    >
       <CardHeader className="pb-2">
         <div className="flex items-center justify-between gap-2">
           <CardTitle className="text-lg">{plan.name}</CardTitle>

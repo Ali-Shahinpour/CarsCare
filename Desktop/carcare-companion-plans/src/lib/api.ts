@@ -14,6 +14,19 @@ export type Session = {
 
 export type Profile = User & {
   updated_at: string;
+  city?: string | null;
+  area?: string | null;
+  lat?: number | string | null;
+  lng?: number | string | null;
+  marketing_sms?: number | boolean | null;
+};
+
+/** شهر و محل حدودی سکونت (برای اعلان هواشناسی و مراکز معاینه فنی نزدیک) */
+export type LocationInput = {
+  city: string | null;
+  area?: string | null;
+  lat?: number | null;
+  lng?: number | null;
 };
 
 export type Vehicle = {
@@ -56,6 +69,8 @@ export type Reminder = {
   target_date: string | null;
   target_mileage: number | null;
   completed: boolean;
+  /** نام فایل پیوست (عکس بیمه‌نامه، کارت معاینه فنی، فاکتور یا PDF) */
+  attachment_path?: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -225,7 +240,7 @@ export async function register(input: {
   phone: string | null;
   plan_id?: string;
   months?: number;
-}): Promise<{
+} & Partial<LocationInput>): Promise<{
   user?: User;
   requires_verification?: boolean;
   order_id?: string | null;
@@ -282,10 +297,13 @@ export async function fetchProfile(): Promise<Profile> {
   return request<Profile>("profile");
 }
 
-export async function updateProfile(input: {
-  full_name: string | null;
-  phone: string | null;
-}): Promise<Profile> {
+export async function updateProfile(
+  input: {
+    full_name: string | null;
+    phone: string | null;
+    marketing_sms?: boolean;
+  } & Partial<LocationInput>,
+): Promise<Profile> {
   return request<Profile>("profile", {
     method: "PATCH",
     body: JSON.stringify(input),
@@ -306,6 +324,34 @@ export async function removeAvatar(): Promise<void> {
   await requestForm<void>("profile", {
     method: "DELETE",
   });
+}
+
+// ---------------- Location & places ----------------
+
+export const citiesKey = ["cities"] as const;
+export async function fetchCities(): Promise<string[]> {
+  const res = await request<{ cities: string[] }>("places/cities");
+  return res.cities;
+}
+
+export type NearbyPlace = {
+  title: string;
+  address: string;
+  distance_km: number;
+  map_url: string;
+  route_url: string;
+};
+export type InspectionCenters = {
+  has_location: boolean;
+  city: string | null;
+  area?: string | null;
+  items: NearbyPlace[];
+  source?: string;
+  search_url: string | null;
+};
+export const inspectionCentersKey = ["inspection_centers"] as const;
+export async function fetchInspectionCenters(): Promise<InspectionCenters> {
+  return request<InspectionCenters>("places/inspection");
 }
 
 // ---------------- Vehicles ----------------
@@ -406,6 +452,62 @@ export async function deleteReminder(id: string): Promise<void> {
   await request<void>(`reminders/${encodeURIComponent(id)}`, {
     method: "DELETE",
   });
+}
+
+/**
+ * آپلود عکس/PDF مدرک (بیمه‌نامه، معاینه فنی، ...) برای یک یادآور.
+ * با XMLHttpRequest تا درصد پیشرفت آپلود قابل نمایش باشد.
+ */
+export function uploadReminderAttachment(
+  id: string,
+  file: File,
+  onProgress?: (percent: number) => void,
+): Promise<Reminder> {
+  return new Promise((resolve, reject) => {
+    const formData = new FormData();
+    formData.append("file", file);
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", `/api/${normalizeApiPath(`reminders/${encodeURIComponent(id)}/attachment`)}`);
+    xhr.withCredentials = true;
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress?.(Math.round((e.loaded / e.total) * 100));
+    };
+    xhr.onerror = () => reject(createApiError("ارتباط با سرور قطع شد. دوباره تلاش کنید."));
+    xhr.onload = () => {
+      let payload: ApiResponse<Reminder> | null = null;
+      try {
+        payload = JSON.parse(xhr.responseText) as ApiResponse<Reminder>;
+      } catch {
+        payload = null;
+      }
+      if (xhr.status >= 200 && xhr.status < 300 && payload?.success) resolve(payload.data);
+      else
+        reject(
+          createApiError(
+            payload?.error?.message ??
+              (xhr.status === 413 ? "حجم فایل از حد مجاز سرور بیشتر است." : "آپلود فایل انجام نشد."),
+            xhr.status,
+            payload?.error?.code,
+          ),
+        );
+    };
+    xhr.send(formData);
+  });
+}
+
+export async function deleteReminderAttachment(id: string): Promise<Reminder> {
+  return requestForm<Reminder>(`reminders/${encodeURIComponent(id)}/attachment`, {
+    method: "DELETE",
+  });
+}
+
+/** آدرس امن نمایش فایل کاربر (آواتار یا مدرک) */
+export function fileUrl(name: string | null | undefined): string | undefined {
+  return name ? `/api/files/${encodeURIComponent(name)}` : undefined;
+}
+
+export function isPdfFile(name: string | null | undefined): boolean {
+  return !!name && name.toLowerCase().endsWith(".pdf");
 }
 
 // ---------------- Service types ----------------

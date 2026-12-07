@@ -14,11 +14,14 @@ import {
   fetchProfile,
   updateProfile,
   uploadAvatar,
+  fileUrl,
   removeAvatar,
   profileKey,
   changePassword,
   logout,
+  type LocationInput,
 } from "@/lib/api";
+import { LocationFields, LocationNotice } from "@/components/location-fields";
 import { notifyAuthChanged } from "@/hooks/use-auth";
 import { formatJalali } from "@/lib/format";
 
@@ -42,18 +45,36 @@ function ProfilePage() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [location, setLocation] = useState<LocationInput>({ city: null, area: "", lat: null, lng: null });
+  const [marketing, setMarketing] = useState(true);
   const [passwordError, setPasswordError] = useState<string | null>(null);
 
   useEffect(() => {
     if (profileQuery.data) {
       setFullName(profileQuery.data.full_name ?? "");
       setPhone(profileQuery.data.phone ?? "");
+      const d = profileQuery.data;
+      setLocation({
+        city: d.city ?? null,
+        area: d.area ?? "",
+        lat: d.lat != null ? Number(d.lat) : null,
+        lng: d.lng != null ? Number(d.lng) : null,
+      });
+      setMarketing(d.marketing_sms == null ? true : Boolean(Number(d.marketing_sms)));
     }
   }, [profileQuery.data]);
 
   const saveMutation = useMutation({
     mutationFn: () =>
-      updateProfile({ full_name: fullName.trim() || null, phone: phone.trim() || null }),
+      updateProfile({
+        full_name: fullName.trim() || null,
+        phone: phone.trim() || null,
+        city: location.city,
+        area: location.area?.trim() || null,
+        lat: location.lat ?? null,
+        lng: location.lng ?? null,
+        marketing_sms: marketing,
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: profileKey });
       notifyAuthChanged();
@@ -126,7 +147,7 @@ function ProfilePage() {
             <div className="flex items-center gap-4">
               <Avatar className="w-20 h-20 border">
                 <AvatarImage
-                  src={profile.avatar_path ? `/api/uploads/${profile.avatar_path}` : undefined}
+                  src={fileUrl(profile.avatar_path)}
                 />
                 <AvatarFallback className="text-xl font-bold">
                   {profile.full_name ? profile.full_name.charAt(0) : "کاربر"}
@@ -208,6 +229,20 @@ function ProfilePage() {
                 <Label>تاریخ عضویت</Label>
                 <Input value={formatJalali(profile.created_at)} disabled />
               </div>
+            </div>
+
+            <div className="grid gap-3 rounded-2xl border bg-muted/30 p-4">
+              <LocationNotice />
+              <LocationFields value={location} onChange={setLocation} />
+              <label className="flex cursor-pointer items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-[var(--primary)]"
+                  checked={marketing}
+                  onChange={(e) => setMarketing(e.target.checked)}
+                />
+                پیامک‌های اطلاع‌رسانی (پیشنهاد کارواش بر اساس هوا) را دریافت کنم
+              </label>
             </div>
 
             <div className="flex justify-end">

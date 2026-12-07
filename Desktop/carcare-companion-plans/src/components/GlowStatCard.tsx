@@ -73,7 +73,7 @@ export const GlowStatCard: React.FC<GlowStatCardProps> = ({
       </div>
 
       <div className="relative z-10 mt-5 flex items-baseline gap-2">
-        <span className="font-mono text-3xl font-black tracking-tight text-white">{value}</span>
+        <span className="font-display tabular-nums text-3xl font-black tracking-tight text-white">{value}</span>
         {unit && <span className="text-sm font-semibold text-zinc-500">{unit}</span>}
       </div>
 

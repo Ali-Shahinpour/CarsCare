@@ -9,12 +9,19 @@ import {
   ShieldAlert,
   ClipboardCheck,
   CalendarClock,
+  MapPin,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/app-shell";
 import { EmptyState, ErrorState, LoadingState } from "@/components/states";
 import { MaintenanceDialog } from "@/components/maintenance-dialog";
-import { ReminderDialog, reminderTypeLabel } from "@/components/reminder-dialog";
+import {
+  ReminderDialog,
+  reminderTypeLabel,
+  type ReminderQuickPresetId,
+} from "@/components/reminder-dialog";
+import { AttachmentThumb } from "@/components/attachment-thumb";
+import { estimateUsage } from "@/lib/usage";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,8 +36,16 @@ import {
   updateVehicle,
   vehicleLabel,
   vehiclesKey,
+  type Reminder,
 } from "@/lib/api";
-import { formatCost, formatJalali, formatKm, formatNumber, relativeDayLabel } from "@/lib/format";
+import {
+  daysUntil,
+  formatCost,
+  formatJalali,
+  formatKm,
+  formatNumber,
+  relativeDayLabel,
+} from "@/lib/format";
 
 export const Route = createFileRoute("/_authenticated/vehicles/$vehicleId")({
   head: () => ({
@@ -64,6 +79,19 @@ function VehicleDetailPage() {
   const [mileage, setMileage] = useState("");
   const [recordOpen, setRecordOpen] = useState(false);
   const [reminderOpen, setReminderOpen] = useState(false);
+  const [editingReminder, setEditingReminder] = useState<Reminder | null>(null);
+  const [reminderPreset, setReminderPreset] = useState<ReminderQuickPresetId | null>(null);
+  /** اگر یادآور مدرک وجود دارد ویرایش می‌شود (برای آپلود عکس)، وگرنه با الگوی آماده ساخته می‌شود */
+  const openDocReminder = (existing: Reminder | undefined, preset: ReminderQuickPresetId) => {
+    setEditingReminder(existing ?? null);
+    setReminderPreset(existing ? null : preset);
+    setReminderOpen(true);
+  };
+  const openNewReminder = () => {
+    setEditingReminder(null);
+    setReminderPreset(null);
+    setReminderOpen(true);
+  };
 
   useEffect(() => {
     if (vehicleQuery.data) setMileage(String(vehicleQuery.data.current_mileage));
@@ -101,7 +129,7 @@ function VehicleDetailPage() {
       description="تاریخچه سرویس، هزینه‌ها، مدارک قانونی و یادآورهای این خودرو"
       actions={
         <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" variant="default" onClick={() => setReminderOpen(true)}>
+          <Button size="sm" variant="default" onClick={openNewReminder}>
             <Plus className="size-4" /> یادآور بیمه یا سرویس
           </Button>
           <Button asChild variant="outline" size="sm">
@@ -133,7 +161,7 @@ function VehicleDetailPage() {
                   size="sm"
                   variant="ghost"
                   className="text-xs text-primary hover:text-primary/80"
-                  onClick={() => setReminderOpen(true)}
+                  onClick={openNewReminder}
                 >
                   <Plus className="size-3.5 ml-1" />
                   ثبت سررسید جدید
@@ -170,17 +198,22 @@ function VehicleDetailPage() {
                         </p>
                         <p>{relativeDayLabel(thirdPartyReminder.target_date)}</p>
                       </div>
-                    ) : (
-                      <span>تاریخ انقضای بیمه‌نامه ثبت نشده است.</span>
-                    )}
+                    ) : null}
+                    {thirdPartyReminder?.attachment_path ? (
+                      <div className="mt-2 flex items-center gap-2">
+                        <AttachmentThumb name={thirdPartyReminder.attachment_path} />
+                        <span>عکس مدرک ضمیمه شده</span>
+                      </div>
+                    ) : null}
+                    {!thirdPartyReminder?.target_date && <span>تاریخ انقضای بیمه‌نامه ثبت نشده است.</span>}
                   </div>
                   <Button
                     size="sm"
                     variant="outline"
                     className="mt-3 h-8 text-xs"
-                    onClick={() => setReminderOpen(true)}
+                    onClick={() => openDocReminder(thirdPartyReminder, "third_party_insurance")}
                   >
-                    {thirdPartyReminder ? "تمدید / ثبت مجدد" : "ثبت یادآور بیمه ثالث"}
+                    {thirdPartyReminder ? "ویرایش / آپلود عکس مدرک" : "ثبت یادآور بیمه ثالث"}
                   </Button>
                 </div>
 
@@ -212,17 +245,22 @@ function VehicleDetailPage() {
                         </p>
                         <p>{relativeDayLabel(bodyInsuranceReminder.target_date)}</p>
                       </div>
-                    ) : (
-                      <span>تاریخ تمدید بیمه بدنه ثبت نشده است.</span>
-                    )}
+                    ) : null}
+                    {bodyInsuranceReminder?.attachment_path ? (
+                      <div className="mt-2 flex items-center gap-2">
+                        <AttachmentThumb name={bodyInsuranceReminder.attachment_path} />
+                        <span>عکس مدرک ضمیمه شده</span>
+                      </div>
+                    ) : null}
+                    {!bodyInsuranceReminder?.target_date && <span>تاریخ تمدید بیمه بدنه ثبت نشده است.</span>}
                   </div>
                   <Button
                     size="sm"
                     variant="outline"
                     className="mt-3 h-8 text-xs"
-                    onClick={() => setReminderOpen(true)}
+                    onClick={() => openDocReminder(bodyInsuranceReminder, "body_insurance")}
                   >
-                    {bodyInsuranceReminder ? "تمدید / ثبت مجدد" : "ثبت یادآور بیمه بدنه"}
+                    {bodyInsuranceReminder ? "ویرایش / آپلود عکس مدرک" : "ثبت یادآور بیمه بدنه"}
                   </Button>
                 </div>
 
@@ -254,18 +292,33 @@ function VehicleDetailPage() {
                         </p>
                         <p>{relativeDayLabel(inspectionReminder.target_date)}</p>
                       </div>
-                    ) : (
-                      <span>تاریخ اعتبار معاینه فنی وارد نشده است.</span>
-                    )}
+                    ) : null}
+                    {inspectionReminder?.attachment_path ? (
+                      <div className="mt-2 flex items-center gap-2">
+                        <AttachmentThumb name={inspectionReminder.attachment_path} />
+                        <span>عکس مدرک ضمیمه شده</span>
+                      </div>
+                    ) : null}
+                    {!inspectionReminder?.target_date && <span>تاریخ اعتبار معاینه فنی وارد نشده است.</span>}
                   </div>
                   <Button
                     size="sm"
                     variant="outline"
                     className="mt-3 h-8 text-xs"
-                    onClick={() => setReminderOpen(true)}
+                    onClick={() => openDocReminder(inspectionReminder, "inspection")}
                   >
-                    {inspectionReminder ? "تمدید / ثبت مجدد" : "ثبت یادآور معاینه فنی"}
+                    {inspectionReminder ? "ویرایش / آپلود عکس مدرک" : "ثبت یادآور معاینه فنی"}
                   </Button>
+                  {(() => {
+                    const d = daysUntil(inspectionReminder?.target_date);
+                    return d !== null && d <= 45 ? (
+                      <Button asChild size="sm" className="mt-2 h-8 bg-sky-600 text-xs text-white hover:bg-sky-700">
+                        <Link to="/inspection-centers">
+                          <MapPin className="size-3.5" /> مراکز معاینه فنی نزدیک من
+                        </Link>
+                      </Button>
+                    ) : null;
+                  })()}
                 </div>
               </div>
             </CardContent>
@@ -317,6 +370,29 @@ function VehicleDetailPage() {
               </CardHeader>
               <CardContent className="grid gap-2">
                 <p className="text-lg font-bold">{formatKm(vehicle.current_mileage)}</p>
+                {(() => {
+                  const usage = estimateUsage(vehicle, records);
+                  if (!usage.kmPerDay)
+                    return (
+                      <p className="rounded-lg bg-muted/50 p-2 text-[11px] leading-5 text-muted-foreground">
+                        با ثبت دو سرویس دارای کیلومتر، میزان مصرف روزانه تخمین زده می‌شود و نزدیک
+                        موعد هر سرویس پیامک دریافت می‌کنید.
+                      </p>
+                    );
+                  return (
+                    <div className="rounded-lg border border-primary/20 bg-primary/5 p-2 text-xs leading-6">
+                      <p>
+                        میانگین کارکرد:{" "}
+                        <strong className="text-primary">
+                          {formatNumber(Math.round(usage.kmPerDay))} کیلومتر در روز
+                        </strong>
+                      </p>
+                      <p className="text-muted-foreground">
+                        کیلومتر تخمینی امروز: {formatKm(usage.estimatedMileage)}
+                      </p>
+                    </div>
+                  );
+                })()}
                 <Label htmlFor="update-mileage" className="text-xs text-muted-foreground">
                   به‌روزرسانی کیلومتر
                 </Label>
@@ -414,7 +490,7 @@ function VehicleDetailPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="text-base">همه یادآورها</CardTitle>
-              <Button size="sm" variant="outline" onClick={() => setReminderOpen(true)}>
+              <Button size="sm" variant="outline" onClick={openNewReminder}>
                 <Plus className="size-4" /> یادآور جدید
               </Button>
             </CardHeader>
@@ -471,7 +547,8 @@ function VehicleDetailPage() {
       <ReminderDialog
         open={reminderOpen}
         onOpenChange={setReminderOpen}
-        reminder={null}
+        reminder={editingReminder}
+        preset={reminderPreset}
         vehicles={vehicle ? [vehicle] : []}
         defaultVehicleId={vehicleId}
       />

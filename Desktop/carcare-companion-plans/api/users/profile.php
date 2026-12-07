@@ -14,14 +14,12 @@ $method = strtoupper(
     ?? (function_exists('request_method') ? request_method() : $rawMethod)
 );
 
-$uploadDir = __DIR__ . '/../uploads/';
-if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true) && !is_dir($uploadDir)) {
-    error_response('عدم دسترسی به پوشه آپلود.', 500, 'storage_error');
-}
+ensure_app_schema();
+$uploadDir = uploads_dir();
 
 // GET: دریافت مشخصات کاربر
 if ($method === 'GET') {
-    $stmt = db()->prepare('SELECT id, email, full_name, phone, role, avatar_path, created_at, updated_at FROM profiles WHERE id = ? LIMIT 1');
+    $stmt = db()->prepare('SELECT id, email, full_name, phone, role, avatar_path, city, area, lat, lng, marketing_sms, created_at, updated_at FROM profiles WHERE id = ? LIMIT 1');
     $stmt->execute([$user['id']]);
     $row = $stmt->fetch();
 
@@ -53,16 +51,22 @@ if ($method === 'PATCH' || $method === 'PUT') {
 
     db()->prepare('UPDATE profiles SET full_name = ?, phone = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?')
         ->execute([$fullName, $phone, $user['id']]);
+    save_profile_location($user['id'], $data, false);
+    if (array_key_exists('marketing_sms', $data))
+        db()->prepare('UPDATE profiles SET marketing_sms = ? WHERE id = ?')->execute([$data['marketing_sms'] ? 1 : 0, $user['id']]);
 
-    $stmt = db()->prepare('SELECT id, email, full_name, phone, role, avatar_path, created_at, updated_at FROM profiles WHERE id = ? LIMIT 1');
+    $stmt = db()->prepare('SELECT id, email, full_name, phone, role, avatar_path, city, area, lat, lng, marketing_sms, created_at, updated_at FROM profiles WHERE id = ? LIMIT 1');
     $stmt->execute([$user['id']]);
     json_response(['success' => true, 'data' => $stmt->fetch()]);
 }
 
 // POST: آپلود آواتار
 if ($method === 'POST') {
-    if (!isset($_FILES['avatar']) || $_FILES['avatar']['error'] !== UPLOAD_ERR_OK) {
+    if (!isset($_FILES['avatar'])) {
         error_response('فایل تصویر معتبری ارسال نشده است.', 400, 'upload_error');
+    }
+    if ($_FILES['avatar']['error'] !== UPLOAD_ERR_OK) {
+        error_response(upload_error_message((int) $_FILES['avatar']['error']), 400, 'upload_error');
     }
 
     $file = $_FILES['avatar'];
@@ -106,7 +110,7 @@ if ($method === 'POST') {
     db()->prepare('UPDATE profiles SET avatar_path = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?')
         ->execute([$fileName, $user['id']]);
 
-    $stmt = db()->prepare('SELECT id, email, full_name, phone, role, avatar_path, created_at, updated_at FROM profiles WHERE id = ? LIMIT 1');
+    $stmt = db()->prepare('SELECT id, email, full_name, phone, role, avatar_path, city, area, lat, lng, marketing_sms, created_at, updated_at FROM profiles WHERE id = ? LIMIT 1');
     $stmt->execute([$user['id']]);
     json_response(['success' => true, 'data' => $stmt->fetch()]);
 }
@@ -127,7 +131,7 @@ if ($method === 'DELETE') {
     db()->prepare('UPDATE profiles SET avatar_path = NULL, updated_at = UTC_TIMESTAMP() WHERE id = ?')
         ->execute([$user['id']]);
 
-    json_response(['success' => true, 'message' => 'تصویر پروفایل حذف شد.']);
+    json_response(['success' => true, 'data' => null, 'message' => 'تصویر پروفایل حذف شد.']);
 }
 
 error_response("عملیات پروفایل پیدا نشد. متد: {$method}", 405, 'not_found');

@@ -2,6 +2,22 @@
 @source "../src";
 @import "tw-animate-css";
 
+/* فونت‌ها روی هاست خود سایت (بدون وابستگی به CDN که در ایران کند/مسدود است) — مجوز OFL */
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("/fonts/vazirmatn-var.woff2") format("woff2-variations"), url("/fonts/vazirmatn-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Estedad";
+  src: url("/fonts/estedad-fd-var.woff2") format("woff2-variations"), url("/fonts/estedad-fd-var.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 /*
@@ -16,7 +32,8 @@
 
 @theme inline {
   --font-sans:
-    Vazirmatn, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    Vazirmatn, Tahoma, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: Estedad, Vazirmatn, Tahoma, ui-sans-serif, system-ui, sans-serif;
 
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -156,6 +173,19 @@
   html[dir="rtl"] {
     letter-spacing: 0;
   }
+
+  body {
+    font-feature-settings: "kern", "liga", "calt";
+    text-rendering: optimizeLegibility;
+    line-height: 1.75;
+  }
+
+  /* تیترها با فونت نمایشی «استعداد» */
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    line-height: 1.45;
+  }
 }
 
 /* خودرویی: استایل‌های شیشه‌ای و خط درخشان درون layer utility سازگار */
@@ -184,3 +214,280 @@
     opacity: 0.6;
   }
 }
+/* ================= صفحه فرود: انیمیشن‌ها و افکت‌ها ================= */
+@keyframes cc-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(50%); }
+}
+@keyframes cc-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+@keyframes cc-streak {
+  0% { transform: translateX(-30vw) scaleX(0.4); opacity: 0; }
+  15% { opacity: 1; }
+  100% { transform: translateX(130vw) scaleX(1); opacity: 0; }
+}
+@keyframes cc-spin { to { transform: rotate(360deg); } }
+@keyframes cc-drop {
+  0% { transform: translateY(0) scale(1); opacity: 0; }
+  10% { opacity: 1; }
+  100% { transform: translateY(120px) scale(0.6); opacity: 0; }
+}
+@keyframes cc-wave {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+@keyframes cc-wave-px {
+  from { transform: translateX(0); }
+  to { transform: translateX(-52px); }
+}
+@keyframes cc-piston {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(14px); }
+}
+@keyframes cc-pulse-ring {
+  0% { transform: scale(0.8); opacity: 0.7; }
+  100% { transform: scale(2.2); opacity: 0; }
+}
+@keyframes cc-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@keyframes cc-border-spin {
+  to { --cc-angle: 360deg; }
+}
+@property --cc-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@layer utilities {
+  .cc-marquee { animation: cc-marquee 40s linear infinite; }
+  .cc-float { animation: cc-float 6s ease-in-out infinite; }
+  .cc-spin-slow { animation: cc-spin 14s linear infinite; }
+  .cc-wave { animation: cc-wave 4s linear infinite; }
+  .cc-wave-svg { animation: cc-wave-px 1.2s linear infinite; }
+  .cc-piston { animation: cc-piston 0.5s ease-in-out infinite; }
+  .cc-streak {
+    position: absolute;
+    height: 2px;
+    width: 30vw;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, oklch(0.85 0.15 70), transparent);
+    filter: drop-shadow(0 0 6px oklch(0.8 0.18 60));
+    animation: cc-streak 3.5s linear infinite;
+  }
+  .cc-streak.cyan {
+    background: linear-gradient(90deg, transparent, oklch(0.8 0.15 215), transparent);
+    filter: drop-shadow(0 0 6px oklch(0.75 0.18 215));
+  }
+  .cc-drop { animation: cc-drop 0.9s ease-in infinite; }
+  .cc-pulse-ring::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    border: 2px solid currentColor;
+    animation: cc-pulse-ring 1.8s ease-out infinite;
+  }
+  .cc-text-gradient {
+    background: linear-gradient(100deg, #fff 10%, oklch(0.85 0.14 215) 45%, oklch(0.85 0.17 70) 80%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .cc-shimmer-text {
+    background: linear-gradient(90deg, oklch(0.75 0.03 256) 0%, #fff 50%, oklch(0.75 0.03 256) 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: cc-shimmer 4s linear infinite;
+  }
+  .cc-grid-bg {
+    background-image:
+      linear-gradient(oklch(1 0 0 / 4%) 1px, transparent 1px),
+      linear-gradient(90deg, oklch(1 0 0 / 4%) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  }
+  .cc-glow-border {
+    position: relative;
+    isolation: isolate;
+  }
+  .cc-glow-border::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    z-index: -1;
+    border-radius: inherit;
+    padding: 1px;
+    background: conic-gradient(from var(--cc-angle), transparent 0 60%, oklch(0.8 0.15 215), oklch(0.82 0.17 70), transparent 95%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: cc-border-spin 5s linear infinite;
+  }
+  .cc-spotlight {
+    background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), oklch(0.75 0.15 215 / 16%), transparent 45%);
+  }
+  .cc-noise::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.05;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-marquee, .cc-float, .cc-spin-slow, .cc-wave, .cc-wave-svg, .cc-piston, .cc-streak, .cc-drop,
+  .cc-shimmer-text, .cc-glow-border::before, .cc-pulse-ring::before {
+    animation: none !important;
+  }
+}
+
+html { scroll-behavior: smooth; }
+
+/* تم طوسی گرافیتی صفحه فرود (به‌جای مشکی) */
+.cc-graphite {
+  --background: oklch(0.29 0.008 255);
+  --foreground: oklch(0.97 0.003 250);
+  --card: oklch(0.34 0.01 255 / 70%);
+  --card-foreground: oklch(0.97 0.003 250);
+  --popover: oklch(0.32 0.01 255);
+  --muted: oklch(0.36 0.01 255);
+  --muted-foreground: oklch(0.8 0.015 255);
+  --secondary: oklch(0.38 0.012 255);
+  --accent: oklch(0.38 0.012 255);
+  --border: oklch(1 0 0 / 14%);
+  --input: oklch(1 0 0 / 18%);
+  background:
+    radial-gradient(1200px 600px at 85% -10%, oklch(0.42 0.04 230 / 55%), transparent 60%),
+    radial-gradient(900px 500px at 0% 40%, oklch(0.4 0.03 60 / 25%), transparent 60%),
+    linear-gradient(180deg, oklch(0.31 0.008 255), oklch(0.27 0.008 255) 50%, oklch(0.25 0.008 255));
+}
+
+@keyframes cc-idle-shake {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(0.6px, -0.4px); }
+  50% { transform: translate(-0.5px, 0.5px); }
+  75% { transform: translate(0.4px, 0.3px); }
+}
+@layer utilities {
+  .cc-engine-idle { animation: cc-idle-shake 0.12s linear infinite; }
+  .cc-spin-fast { animation: cc-spin 0.6s linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-engine-idle, .cc-spin-fast { animation: none !important; }
+}
+@keyframes cc-splash {
+  0% { transform: translate(0, 0); opacity: 0; }
+  20% { opacity: 1; }
+  100% { transform: translate(var(--dx, 0px), -14px); opacity: 0; }
+}
+@layer utilities {
+  .cc-splash { animation: cc-splash 0.6s ease-out infinite; }
+}
+
+/* ================= انیمیشن‌های آپلود مدارک ================= */
+@keyframes cc-road { to { transform: translateX(-32px); } }
+@keyframes cc-car-l {
+  0%, 100% { transform: translateX(0); }
+  30% { transform: translateX(30px); animation-timing-function: ease-out; }
+  34%, 56% { transform: translateX(22px); }
+  82% { transform: translateX(0); }
+}
+@keyframes cc-car-r {
+  0%, 100% { transform: translateX(0); }
+  30% { transform: translateX(-30px); animation-timing-function: ease-out; }
+  34%, 56% { transform: translateX(-22px); }
+  82% { transform: translateX(0); }
+}
+@keyframes cc-shake {
+  0%, 29%, 40%, 100% { transform: translate(0, 0); }
+  31% { transform: translate(-2px, 1px); }
+  33% { transform: translate(2px, -1px); }
+  35% { transform: translate(-1px, 1px); }
+  37% { transform: translate(1px, 0); }
+}
+@keyframes cc-impact {
+  0%, 29% { opacity: 0; transform: scale(0.3); }
+  32% { opacity: 1; transform: scale(1); }
+  42%, 100% { opacity: 0; transform: scale(1.4); }
+}
+@keyframes cc-dent {
+  0%, 30% { opacity: 0; }
+  32%, 60% { opacity: 1; }
+  66%, 100% { opacity: 0; }
+}
+@keyframes cc-shield {
+  0%, 40% { opacity: 0; transform: translateY(-50px) scale(0.7); }
+  48% { opacity: 1; transform: translateY(5px) scale(1.05); }
+  53%, 84% { opacity: 1; transform: translateY(0) scale(1); }
+  94%, 100% { opacity: 0; transform: translateY(-12px) scale(0.9); }
+}
+@keyframes cc-repair {
+  0%, 56% { opacity: 0; transform: scale(0.4); }
+  62% { opacity: 1; transform: scale(1.1); }
+  72%, 100% { opacity: 0; transform: scale(0.6); }
+}
+@keyframes cc-glow-pulse {
+  0%, 100% { opacity: 0.12; transform: scale(0.9); }
+  50% { opacity: 0.35; transform: scale(1.15); }
+}
+@keyframes cc-inspect-car {
+  0% { transform: translateX(-60px); }
+  30%, 70% { transform: translateX(126px); }
+  100% { transform: translateX(360px); }
+}
+@keyframes cc-scan {
+  0%, 30% { opacity: 0; transform: translateY(0); }
+  34% { opacity: 1; }
+  50% { transform: translateY(60px); }
+  66% { opacity: 1; transform: translateY(0); }
+  70%, 100% { opacity: 0; }
+}
+@keyframes cc-tick { 0%, 100% { stroke-dashoffset: 16; } }
+@keyframes cc-tick0 { 0%, 38% { stroke-dashoffset: 16; } 44%, 92% { stroke-dashoffset: 0; } 96%, 100% { stroke-dashoffset: 16; } }
+@keyframes cc-tick1 { 0%, 48% { stroke-dashoffset: 16; } 54%, 92% { stroke-dashoffset: 0; } 96%, 100% { stroke-dashoffset: 16; } }
+@keyframes cc-tick2 { 0%, 58% { stroke-dashoffset: 16; } 64%, 92% { stroke-dashoffset: 0; } 96%, 100% { stroke-dashoffset: 16; } }
+@keyframes cc-pass { 0%, 64% { opacity: 0; transform: scale(0.8); } 70%, 92% { opacity: 1; transform: scale(1); } 100% { opacity: 0; } }
+@keyframes cc-doc {
+  0% { opacity: 0; transform: translate(0, 0) scale(1) rotate(0); }
+  15% { opacity: 1; }
+  70% { opacity: 1; transform: translate(150px, 30px) scale(0.45) rotate(12deg); }
+  100% { opacity: 0; transform: translate(160px, 40px) scale(0.3) rotate(12deg); }
+}
+@keyframes cc-fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+@layer utilities {
+  .cc-road-dash { animation: cc-road 0.7s linear infinite; }
+  .cc-car-left { animation: cc-car-l 4.2s ease-in-out infinite; }
+  .cc-car-right { animation: cc-car-r 4.2s ease-in-out infinite; }
+  .cc-crash-shake { animation: cc-shake 4.2s linear infinite; }
+  .cc-impact { animation: cc-impact 4.2s ease-out infinite; }
+  .cc-dent { animation: cc-dent 4.2s linear infinite; }
+  .cc-shield { animation: cc-shield 4.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  .cc-shield-glow { animation: cc-glow-pulse 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .cc-repair { animation: cc-repair 4.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  .cc-inspect-car { animation: cc-inspect-car 4.5s ease-in-out infinite; }
+  .cc-scan { animation: cc-scan 4.5s ease-in-out infinite; }
+  .cc-tick { stroke-dasharray: 16; stroke-dashoffset: 16; }
+  .cc-tick-0 { animation: cc-tick0 4.5s linear infinite; }
+  .cc-tick-1 { animation: cc-tick1 4.5s linear infinite; }
+  .cc-tick-2 { animation: cc-tick2 4.5s linear infinite; }
+  .cc-pass { animation: cc-pass 4.5s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+  .cc-doc-fly { animation: cc-doc 1.8s ease-in-out infinite; }
+  .cc-fade-in { animation: cc-fade-in 0.4s ease-out; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cc-road-dash, .cc-car-left, .cc-car-right, .cc-crash-shake, .cc-impact, .cc-dent, .cc-shield,
+  .cc-shield-glow, .cc-repair, .cc-inspect-car, .cc-scan, .cc-tick-0, .cc-tick-1, .cc-tick-2,
+  .cc-pass, .cc-doc-fly { animation-duration: 8s !important; }
+}
+@keyframes cc-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.2px); } }
+@layer utilities { .cc-car-bob { animation: cc-bob 0.35s ease-in-out infinite; } }

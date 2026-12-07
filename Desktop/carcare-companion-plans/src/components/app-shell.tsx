@@ -21,6 +21,7 @@ import { notifyAuthChanged } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { motion } from "framer-motion";
 
 const NAV = [
   { to: "/dashboard", label: "داشبورد", icon: LayoutDashboard },
@@ -69,10 +70,10 @@ export function AppShell({
 
   return (
     <div className="min-h-screen bg-muted/40">
-      <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur">
+      <header className="sticky top-0 z-30 border-b bg-background/70 shadow-[0_1px_0_0_rgba(255,255,255,0.04)] backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
           <Link to="/dashboard" className="flex items-center gap-2 font-bold text-primary">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+            <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 text-white shadow-[0_0_20px_rgba(34,211,238,0.45)]">
               <Car className="size-5" />
             </span>
             <span className="text-base">مراقب خودرو</span>
@@ -85,7 +86,8 @@ export function AppShell({
                 to={item.to}
                 className={cn(
                   "flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground",
-                  pathname === item.to && "bg-accent text-accent-foreground",
+                  pathname === item.to &&
+                    "bg-primary/10 text-primary shadow-[inset_0_0_0_1px_color-mix(in_oklch,var(--primary)_30%,transparent)]",
                 )}
               >
                 <item.icon className="size-4" />
@@ -148,13 +150,20 @@ export function AppShell({
       <main className="mx-auto max-w-6xl px-4 py-6 pb-24 md:pb-10">
         <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-foreground">{title}</h1>
+            <h1 className="text-2xl font-black tracking-tight text-foreground">{title}</h1>
             {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
           </div>
           {actions}
         </div>
         <PlanBanner />
-        {children}
+        <motion.div
+          key={pathname}
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+        >
+          {children}
+        </motion.div>
       </main>
     </div>
   );

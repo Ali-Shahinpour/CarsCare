@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { fetchPlans, plansKey, register } from "@/lib/api";
+import { fetchPlans, plansKey, register, type LocationInput } from "@/lib/api";
+import { LocationFields, LocationNotice } from "@/components/location-fields";
 import { useQuery } from "@tanstack/react-query";
 import { formatNumber } from "@/lib/format";
 import { MONTH_LABELS, parseIntent, savePlanIntent } from "@/lib/plan-intent";
@@ -59,6 +60,7 @@ function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [location, setLocation] = useState<LocationInput>({ city: null, area: "", lat: null, lng: null });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [needsVerification, setNeedsVerification] = useState(false);
@@ -77,6 +79,8 @@ function RegisterPage() {
       return setError("شماره موبایل معتبر نیست (مثلاً ۰۹۱۲۳۴۵۶۷۸۹).");
     if (password.length < 6) return setError("رمز عبور باید حداقل ۶ کاراکتر باشد.");
     if (password !== confirm) return setError("رمز عبور و تکرار آن یکسان نیستند.");
+    if (!location.city)
+      return setError("شهر محل سکونت را انتخاب کنید؛ برای اعلان‌های هواشناسی و مراکز معاینه فنی لازم است.");
 
     setSubmitting(true);
     try {
@@ -85,6 +89,10 @@ function RegisterPage() {
         password,
         full_name: fullName.trim(),
         phone: phone.trim() || null,
+        city: location.city,
+        area: location.area?.trim() || null,
+        lat: location.lat ?? null,
+        lng: location.lng ?? null,
         ...(intent ? { plan_id: intent.plan_id, months: intent.months } : {}),
       });
       setSubmitting(false);
@@ -227,6 +235,11 @@ function RegisterPage() {
             value={confirm}
             onChange={(e) => setConfirm(e.target.value)}
           />
+        </div>
+
+        <div className="grid gap-3 rounded-2xl border bg-muted/30 p-3">
+          <LocationNotice />
+          <LocationFields value={location} onChange={setLocation} required />
         </div>
 
         <Button type="submit" disabled={submitting} className="w-full">
