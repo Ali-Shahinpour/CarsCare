@@ -1,112 +1,55 @@
-import { useEffect, useRef, useState, type RefObject } from "react";
-import {
-  motion,
-  useMotionValueEvent,
-  useScroll,
-  useSpring,
-  useTransform,
-  type MotionValue,
-} from "framer-motion";
+import { useRef, useState } from "react";
+import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion";
 import { BellRing, Droplets, Gauge, MessageSquareText } from "lucide-react";
 import { toPersianDigits } from "@/lib/format";
-import { ArtDefs } from "./realistic-art";
-
-/** یک attribute از المان SVG را به یک MotionValue وصل می‌کند (مستقل از نسخه framer-motion) */
-function useAttr<T extends Element>(ref: RefObject<T | null>, attr: string, value: MotionValue<string>) {
-  useEffect(() => {
-    ref.current?.setAttribute(attr, value.get());
-  }, [ref, attr, value]);
-  useMotionValueEvent(value, "change", (v) => ref.current?.setAttribute(attr, v));
-}
-
-// عکس واقعی موتور و گالن (پس‌زمینه شفاف) و محل ریختن روغن روی درپوش موتور
-const ENGINE = { src: "/images/scene/engine.png", x: 70, y: 210, w: 480, h: 368 };
-const JUG = { src: "/images/scene/oil-jug.png", w: 150, h: 192, spoutX: 26.7, spoutY: 8.9 };
-const FILL_X = 393;
-const FILL_Y = 268;
-
-const STEPS = [
-  {
-    icon: Droplets,
-    title: "سرویس را ثبت کنید",
-    text: "تاریخ، کیلومتر و هزینه؛ در چند ثانیه.",
-  },
-  {
-    icon: Gauge,
-    title: "موعد بعدی محاسبه می‌شود",
-    text: "از روی کارکرد روزانه شما.",
-  },
-  {
-    icon: MessageSquareText,
-    title: "پیامک می‌گیرید",
-    text: "قبل از موعد سرویس، بیمه و معاینه فنی.",
-  },
-];
 
 /**
- * صحنه اسکرولی: گالن روغن می‌آید، درِ روغن باز می‌شود، روغن ریخته می‌شود و سطح گالن پایین می‌رود،
- * چراغ فشار روغن خاموش می‌شود، گیج روغن بیرون کشیده می‌شود و موتور روشن می‌شود.
+ * صحنه اسکرولی با عکس واقعی ریختن روغن در موتور (public/images/oil-pour.jpg، ۱۶۰۰×۱۰۶۷).
+ * با اسکرول: دوربین روی جریان روغن زوم می‌کند، روغن براق جریان دارد، در قیف موج می‌زند،
+ * سطح روغن پر می‌شود، چراغ هشدار خاموش می‌شود و در پایان پیام ثبت سرویس می‌آید.
  */
+const PHOTO = "/images/oil-pour.jpg";
+// مسیر جریان روغن در عکس (مختصات ۱۶۰۰×۱۰۶۷)
+const SPOUT = { x: 822, y: 457 };
+const FUNNEL = { x: 833, y: 714 };
+const STREAM = `M${SPOUT.x} ${SPOUT.y} C ${SPOUT.x + 4} 500, ${FUNNEL.x - 1} 560, ${FUNNEL.x} ${FUNNEL.y}`;
+
+const STEPS = [
+  { icon: Droplets, title: "سرویس را ثبت کنید", text: "تاریخ، کیلومتر و هزینه؛ در چند ثانیه." },
+  { icon: Gauge, title: "موعد بعدی محاسبه می‌شود", text: "از روی کارکرد روزانه شما." },
+  { icon: MessageSquareText, title: "پیامک می‌گیرید", text: "قبل از موعد سرویس، بیمه و معاینه فنی." },
+];
+
 export function OilScene() {
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const p = useSpring(scrollYProgress, { stiffness: 120, damping: 28, mass: 0.3 });
 
   const [step, setStep] = useState(0);
-  const [running, setRunning] = useState(false);
-  const [pouring, setPouring] = useState(false);
+  const [done, setDone] = useState(false);
   const [full, setFull] = useState(false);
   useMotionValueEvent(p, "change", (v) => {
     setStep(v < 0.33 ? 0 : v < 0.7 ? 1 : 2);
-    setRunning(v > 0.9);
-    setFull(v > 0.78);
-    setPouring(v > 0.27 && v < 0.76);
+    setFull(v > 0.8);
+    setDone(v > 0.88);
   });
 
-  // گالن: ورود ← کج شدن ← ریختن ← برگشت و خروج
-  const bx = useTransform(p, [0, 0.12, 0.22, 0.78, 0.88, 1], [600, 470, FILL_X, FILL_X, 470, 640]);
-  const by = useTransform(p, [0, 0.12, 0.22, 0.78, 0.88, 1], [-300, -10, FILL_Y - 86, FILL_Y - 86, -10, -300]);
-  const br = useTransform(p, [0, 0.12, 0.24, 0.76, 0.88], [0, -8, -124, -124, 0]);
-  const jugT = useTransform([bx, by, br], (v: number[]) => `translate(${v[0]} ${v[1]}) rotate(${v[2]})`);
-
-
-
-  // جریان روغن (بخشی از مسیر که دیده می‌شود: از start تا end)
-  const sStart = useTransform(p, [0.72, 0.77], [0, 1], { clamp: true });
-  const sEnd = useTransform(p, [0.22, 0.27], [0, 1], { clamp: true });
-  const dash = useTransform([sStart, sEnd], (v: number[]) => `${Math.max(0, (v[1] ?? 0) - (v[0] ?? 0))} 2`);
-  const dashOffset = useTransform(sStart, (v) => String(-v));
-
-  // سطح روغن موتور + گیج روغن
-  const level = useTransform(p, [0.28, 0.78], [0, 1], { clamp: true });
+  // دوربین: از نمای باز به جریان روغن نزدیک می‌شود
+  const zoom = useTransform(p, [0, 0.75, 1], [1, 1.45, 1.4]);
+  const panX = useTransform(p, [0, 0.75], ["0%", "-3%"]);
+  const panY = useTransform(p, [0, 0.75], ["0%", "-4%"]);
+  const flow = useTransform(p, [0.05, 0.15, 0.82, 0.9], [0.25, 1, 1, 0.35]);
+  const level = useTransform(p, [0.12, 0.82], [0, 1], { clamp: true });
   const percent = useTransform(level, (v) => `${toPersianDigits(Math.round(v * 100))}٪`);
-  const dipLabelOpacity = useTransform(p, [0.92, 0.95], [0, 1]);
-
-  const jugRef = useRef<SVGGElement>(null);
-  const s1 = useRef<SVGPathElement>(null);
-  const s2 = useRef<SVGPathElement>(null);
-  const s3 = useRef<SVGPathElement>(null);
-  useAttr(jugRef, "transform", jugT);
-  for (const r of [s1, s2, s3]) {
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    useAttr(r, "stroke-dasharray", dash);
-    // eslint-disable-next-line react-hooks/rules-of-hooks
-    useAttr(r, "stroke-dashoffset", dashOffset);
-  }
-
-  const sceneScale = useTransform(p, [0, 0.1], [0.88, 1]);
-  const sceneOpacity = useTransform(p, [0, 0.06], [0.4, 1]);
-  const stream = `M${FILL_X} ${FILL_Y - 84} C ${FILL_X - 3} ${FILL_Y - 50}, ${FILL_X + 2} ${FILL_Y - 24}, ${FILL_X} ${FILL_Y + 2}`;
+  const sceneScale = useTransform(p, [0, 0.1], [0.92, 1]);
+  const sceneOpacity = useTransform(p, [0, 0.06], [0.5, 1]);
 
   return (
-    <section ref={ref} id="services" className="relative h-[340vh]" aria-label="نحوه کار مراقب خودرو">
+    <section ref={ref} id="services" className="relative h-[320vh]" aria-label="نحوه کار مراقب خودرو">
       <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden pt-14 lg:pt-0">
-        <div
-          className={`pointer-events-none absolute inset-0 transition-opacity duration-700 bg-[radial-gradient(circle_at_30%_55%,oklch(0.75_0.12_95/0.22),transparent_55%)] ${running ? "opacity-40" : "opacity-100"}`}
-        />
-        <div className="mx-auto grid w-full max-w-6xl items-center gap-6 px-4 lg:grid-cols-2 lg:gap-12">
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-6 px-4 lg:grid-cols-[1fr_1.2fr] lg:gap-12">
           {/* متن مراحل */}
-          <div className="order-2 mt-8 lg:order-1 lg:mt-0">
+          <div className="order-2 mt-6 lg:order-1 lg:mt-0">
             <p className="mb-3 text-xs font-semibold tracking-widest text-yellow-300">چطور کار می‌کند؟</p>
             <h2 className="text-xl font-black leading-tight text-white md:text-4xl">
               مثل یک <span className="cc-text-gradient">مکانیک شخصی</span> که هیچ‌چیز را فراموش نمی‌کند
@@ -114,7 +57,7 @@ export function OilScene() {
             <ol className="mt-4 grid gap-2 md:mt-8 md:gap-4">
               {STEPS.map((s, i) => {
                 const active = step === i;
-                const done = step > i;
+                const passed = step > i;
                 return (
                   <li
                     key={s.title}
@@ -126,7 +69,7 @@ export function OilScene() {
                   >
                     <span
                       className={`flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors duration-500 ${
-                        active ? "bg-yellow-400 text-zinc-900" : done ? "bg-emerald-500/20 text-emerald-300" : "bg-white/10 text-slate-300"
+                        active ? "bg-yellow-400 text-slate-900" : passed ? "bg-blue-500/25 text-blue-200" : "bg-white/10 text-slate-300"
                       }`}
                     >
                       <s.icon className="size-5" />
@@ -147,90 +90,89 @@ export function OilScene() {
             </ol>
           </div>
 
-          {/* صحنه موتور */}
+          {/* عکس ریختن روغن */}
           <motion.div style={{ scale: sceneScale, opacity: sceneOpacity }} className="relative order-1 lg:order-2">
-            <div className="relative mx-auto flex max-w-[320px] items-end gap-3 sm:max-w-[500px] lg:max-w-[620px]">
-              <svg viewBox="30 -30 560 610" className="w-full overflow-visible" role="img" aria-label="ریختن روغن موتور در موتور خودرو">
-                <ArtDefs />
+            <div className="relative flex items-end gap-3">
+              <div className="relative aspect-[3/2] w-full overflow-hidden rounded-[28px] border border-white/10 shadow-[0_40px_90px_-30px_rgba(0,0,0,0.7)]">
+                <motion.div
+                  className="absolute inset-0"
+                  style={{ scale: zoom, x: panX, y: panY, transformOrigin: "52% 52%" }}
+                >
+                  <img src={PHOTO} alt="ریختن روغن موتور در موتور خودرو" className="absolute inset-0 size-full object-cover" />
+                  <svg viewBox="0 0 1600 1067" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 size-full" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="oil-flow" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0" stopColor="#7a4f00" />
+                        <stop offset="0.45" stopColor="#e3b21a" />
+                        <stop offset="0.6" stopColor="#fff1a6" />
+                        <stop offset="1" stopColor="#8a5a00" />
+                      </linearGradient>
+                      <filter id="oil-glow" x="-50%" y="-10%" width="200%" height="120%">
+                        <feGaussianBlur stdDeviation="2.5" result="b" />
+                        <feMerge>
+                          <feMergeNode in="b" />
+                          <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                      </filter>
+                    </defs>
+                    <motion.g style={{ opacity: flow }}>
+                      {/* جریان براق روی جریان واقعی عکس */}
+                      <path d={STREAM} stroke="url(#oil-flow)" strokeWidth="6" strokeOpacity="0.55" fill="none" strokeLinecap="round" filter="url(#oil-glow)" />
+                      <path d={STREAM} stroke="#fff6c8" strokeWidth="2" strokeOpacity="0.9" fill="none" strokeLinecap="round" strokeDasharray="10 26">
+                        <animate attributeName="stroke-dashoffset" from="0" to="-72" dur="0.45s" repeatCount="indefinite" />
+                      </path>
+                      <path d={STREAM} stroke="#ffd447" strokeWidth="1.2" strokeOpacity="0.8" fill="none" strokeDasharray="4 40" transform="translate(2 0)">
+                        <animate attributeName="stroke-dashoffset" from="0" to="-88" dur="0.6s" repeatCount="indefinite" />
+                      </path>
+                      {/* موج روغن در قیف */}
+                      {[0, 1, 2].map((i) => (
+                        <ellipse key={i} cx={FUNNEL.x} cy={FUNNEL.y} rx="6" ry="2" fill="none" stroke="#f5c542" strokeWidth="2">
+                          <animate attributeName="rx" values="5;58" dur="1.5s" begin={`${i * 0.5}s`} repeatCount="indefinite" />
+                          <animate attributeName="ry" values="1.6;13" dur="1.5s" begin={`${i * 0.5}s`} repeatCount="indefinite" />
+                          <animate attributeName="stroke-opacity" values="0.9;0" dur="1.5s" begin={`${i * 0.5}s`} repeatCount="indefinite" />
+                        </ellipse>
+                      ))}
+                      <ellipse cx={FUNNEL.x} cy={FUNNEL.y} rx="9" ry="3" fill="#ffd447" opacity="0.7" filter="url(#oil-glow)">
+                        <animate attributeName="opacity" values="0.5;0.9;0.5" dur="0.7s" repeatCount="indefinite" />
+                      </ellipse>
+                    </motion.g>
+                  </svg>
+                </motion.div>
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1f2b45]/50 via-transparent to-transparent" />
 
-                {/* موتور (عکس واقعی) */}
-                <ellipse cx="310" cy="570" rx="230" ry="16" fill="#000" opacity="0.45" filter="url(#soft-shadow)" />
-                <g className={running ? "cc-engine-idle" : ""}>
-                  <image href={ENGINE.src} x={ENGINE.x} y={ENGINE.y} width={ENGINE.w} height={ENGINE.h} preserveAspectRatio="xMidYMid meet" />
-                </g>
-                {/* برچسب سطح روغن در پایان */}
-                <motion.g style={{ opacity: dipLabelOpacity }}>
-                  <path d={`M${FILL_X - 6} ${FILL_Y + 6} L${FILL_X - 60} ${FILL_Y - 40} H${FILL_X - 150}`} stroke="#34d399" strokeWidth="1.5" fill="none" />
-                  <circle cx={FILL_X - 6} cy={FILL_Y + 6} r="4" fill="#34d399" />
-                  <rect x={FILL_X - 262} y={FILL_Y - 52} width="114" height="24" rx="12" fill="#0f2a22" stroke="#34d399" strokeOpacity="0.6" />
-                  <text x={FILL_X - 205} y={FILL_Y - 36} textAnchor="middle" fontSize="11.5" fill="#6ee7b7">
-                    سطح روغن: MAX ✓
-                  </text>
-                </motion.g>
-
-                {/* جریان روغن براق */}
-                <g>
-                  <path ref={s1} d={stream} pathLength={1} stroke="url(#oil-liquid)" strokeWidth="9" fill="none" strokeLinecap="round" strokeDasharray="0 2" filter="url(#glow-amber)" />
-                  <path ref={s2} d={stream} pathLength={1} stroke="#ffe7a3" strokeOpacity="0.85" strokeWidth="2.2" fill="none" strokeLinecap="round" strokeDasharray="0 2" transform="translate(-2 0)" />
-                  <path ref={s3} d={stream} pathLength={1} stroke="#8a4b00" strokeOpacity="0.5" strokeWidth="1.5" fill="none" strokeDasharray="0 2" transform="translate(3 0)" />
-                </g>
-                {pouring && (
-                  <g>
-                    <ellipse cx={FILL_X} cy={FILL_Y + 1} rx="9" ry="3" fill="#ffcf5a" opacity="0.9" filter="url(#glow-amber)" />
-                    {[0, 1, 2].map((i) => (
-                      <circle
-                        key={i}
-                        cx={FILL_X - 8 + i * 8}
-                        cy={FILL_Y - 2}
-                        r="1.8"
-                        fill="#ffd36b"
-                        className="cc-splash"
-                        style={{ animationDelay: `${i * 0.18}s`, ["--dx" as string]: `${(i - 1) * 10}px` }}
-                      />
-                    ))}
-                  </g>
-                )}
-
-                {/* گالن روغن */}
-                <g ref={jugRef} transform="translate(600 -300)">
-                  <image href={JUG.src} x={-JUG.spoutX} y={-JUG.spoutY} width={JUG.w} height={JUG.h} preserveAspectRatio="xMinYMin meet" />
-                </g>
-              </svg>
-
-              {/* گیج سطح روغن */}
-              <div className="hidden w-14 shrink-0 flex-col items-center gap-2 pb-12 sm:flex">
-                <motion.span className="font-display tabular-nums text-sm font-black text-yellow-200">{percent}</motion.span>
-                <div className="relative h-56 w-4 overflow-hidden rounded-full border border-white/20 bg-black/25 shadow-inner">
-                  <motion.div
-                    style={{ scaleY: level, originY: 1 }}
-                    className="absolute inset-0 rounded-full bg-gradient-to-t from-yellow-800 via-yellow-500 to-yellow-200 shadow-[0_0_18px_rgba(250,204,21,0.6)]"
-                  />
-                  <span className="absolute inset-x-0 top-[8%] h-px bg-emerald-300/80" />
-                  <span className="absolute inset-x-0 bottom-[12%] h-px bg-rose-300/80" />
+                {/* چراغ هشدار روغن */}
+                <div className="absolute left-3 top-3 flex items-center gap-2 rounded-2xl border border-white/15 bg-black/50 px-3 py-2 backdrop-blur-md">
+                  <svg viewBox="0 0 48 24" className={`h-5 w-10 transition-all duration-500 ${full ? "opacity-30" : "drop-shadow-[0_0_8px_rgba(239,68,68,0.95)]"}`}>
+                    <path d="M6 14 h18 l9 -6 h7 l-15 12 h-19 z" fill={full ? "#9ca3af" : "#ef4444"} />
+                    <rect x="11" y="8" width="7" height="6" fill={full ? "#9ca3af" : "#ef4444"} />
+                    <path d="M43 13 q2 3 0 5 q-2 -2 0 -5z" fill={full ? "#9ca3af" : "#ef4444"} />
+                  </svg>
+                  <span className={`text-[11px] font-medium ${full ? "text-emerald-300" : "text-rose-300"}`}>
+                    {full ? "روغن کافی است" : "سطح روغن پایین"}
+                  </span>
                 </div>
-                <span className="text-[10px] text-slate-300">سطح روغن</span>
               </div>
 
-              {/* چراغ هشدار فشار روغن پشت آمپر */}
-              <div className="absolute left-0 top-0 flex items-center gap-2 rounded-2xl border border-white/10 bg-black/45 px-3 py-2 backdrop-blur-md">
-                <svg viewBox="0 0 48 24" className={`h-5 w-10 transition-all duration-500 ${full ? "opacity-25" : "drop-shadow-[0_0_8px_rgba(239,68,68,0.95)]"}`}>
-                  <path d="M6 14 h18 l9 -6 h7 l-15 12 h-19 z" fill={full ? "#6b7280" : "#ef4444"} />
-                  <rect x="11" y="8" width="7" height="6" fill={full ? "#6b7280" : "#ef4444"} />
-                  <path d="M43 13 q2 3 0 5 q-2 -2 0 -5z" fill={full ? "#6b7280" : "#ef4444"} />
-                </svg>
-                <span className={`text-[11px] font-medium ${full ? "text-emerald-300" : "text-rose-300"}`}>
-                  {full ? "فشار روغن نرمال" : "سطح روغن پایین"}
-                </span>
+              {/* گیج سطح روغن */}
+              <div className="hidden w-12 shrink-0 flex-col items-center gap-2 pb-4 sm:flex">
+                <motion.span className="font-display tabular-nums text-sm font-black text-yellow-200">{percent}</motion.span>
+                <div className="relative h-52 w-4 overflow-hidden rounded-full border border-white/20 bg-black/25 shadow-inner">
+                  <motion.div
+                    style={{ scaleY: level, originY: 1 }}
+                    className="absolute inset-0 rounded-full bg-gradient-to-t from-yellow-700 via-yellow-400 to-yellow-100 shadow-[0_0_18px_rgba(250,204,21,0.6)]"
+                  />
+                </div>
+                <span className="text-[10px] text-slate-300">روغن</span>
               </div>
             </div>
 
-            {/* اعلان پایانی */}
+            {/* پیام پایانی */}
             <motion.div
-              animate={running ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 20, scale: 0.9 }}
+              animate={done ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 20, scale: 0.9 }}
               transition={{ type: "spring", stiffness: 220, damping: 18 }}
-              className="absolute inset-x-0 -bottom-10 mx-auto flex w-fit origin-bottom scale-[0.85] items-center gap-3 rounded-2xl border border-emerald-400/30 bg-[#26334f]/95 px-4 py-3 shadow-[0_20px_60px_-15px_rgba(16,185,129,0.55)] backdrop-blur-xl sm:scale-100 lg:-bottom-6"
+              className="absolute inset-x-0 -bottom-8 mx-auto flex w-fit items-center gap-3 rounded-2xl border border-yellow-300/30 bg-[#22304d]/95 px-4 py-3 shadow-[0_20px_60px_-15px_rgba(250,204,21,0.45)] backdrop-blur-xl"
             >
-              <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-yellow-400 text-slate-900">
                 <BellRing className="size-5" />
               </span>
               <div>
@@ -241,7 +183,6 @@ export function OilScene() {
           </motion.div>
         </div>
 
-        {/* نوار پیشرفت صحنه */}
         <div className="absolute bottom-6 left-1/2 h-1 w-40 -translate-x-1/2 overflow-hidden rounded-full bg-white/15">
           <motion.div style={{ scaleX: scrollYProgress, originX: 1 }} className="h-full bg-gradient-to-l from-yellow-400 to-blue-400" />
         </div>
