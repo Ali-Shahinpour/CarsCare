@@ -10,7 +10,17 @@ const SRC = "/images/mascot.png";
 const W = 900;
 const H = 953;
 // ستون سر (درصد)
-const HEAD = { left: 48.7, right: 80.9, cut: 40.4, bottom: 42, originX: 63.3, originY: 41.4 };
+const HEAD = {
+  left: 48.7,
+  right: 80.9,
+  cut: 40.4,
+  bottom: 42,
+  originX: 63.3,
+  originY: 41.4,
+  diagTop: 35.7, // شروع برش مورب روی لبه چپ
+  diagBottomX: 55.6, // پایان برش مورب روی لبه پایین لایه سر
+  diagCutX: 53.85, // همان خط مورب در ارتفاع برش بدن
+};
 // چشم‌ها در مختصات تصویر
 const EYES = [
   { cx: 494.5, cy: 211, rx: 19.5, ry: 27, px: 487, py: 221 },
@@ -23,11 +33,11 @@ export function Mascot({ className }: { className?: string }) {
   const ty = useMotionValue(0);
   const sx = useSpring(tx, { stiffness: 120, damping: 15 });
   const sy = useSpring(ty, { stiffness: 120, damping: 15 });
-  const headRotate = useTransform(sx, [-1, 1], [-9, 9]);
-  const headX = useTransform(sx, [-1, 1], [-5, 5]);
-  const headY = useTransform(sy, [-1, 1], [-4, 3]);
-  const pupilX = useTransform(sx, [-1, 1], [-7, 7]);
-  const pupilY = useTransform(sy, [-1, 1], [-9, 9]);
+  const headRotate = useTransform(sx, [-1, 1], [-4, 4]);
+  const headX = useTransform(sx, [-1, 1], [-2, 2]);
+  const headY = useTransform(sy, [-1, 1], [-1.5, 1.5]);
+  const pupilX = useTransform(sx, [-1, 1], [-6, 6]);
+  const pupilY = useTransform(sy, [-1, 1], [-7, 7]);
   const lid = useMotionValue(0);
   const lidScale = useSpring(lid, { stiffness: 900, damping: 40 });
 
@@ -63,8 +73,9 @@ export function Mascot({ className }: { className?: string }) {
     };
   }, [tx, ty, lid]);
 
-  const bodyClip = `polygon(0 0, ${HEAD.left}% 0, ${HEAD.left}% ${HEAD.cut}%, ${HEAD.right}% ${HEAD.cut}%, ${HEAD.right}% 0, 100% 0, 100% 100%, 0 100%)`;
-  const headClip = `polygon(${HEAD.left}% 0, ${HEAD.right}% 0, ${HEAD.right}% ${HEAD.bottom}%, ${HEAD.left}% ${HEAD.bottom}%)`;
+  // گوشه پایین‌چپ لایه سر به‌صورت مورب بریده می‌شود تا دسته آچار جزو بدن بماند و با سر تکان نخورد
+  const bodyClip = `polygon(0 0, ${HEAD.left}% 0, ${HEAD.left}% ${HEAD.diagTop}%, ${HEAD.diagCutX}% ${HEAD.cut}%, ${HEAD.right}% ${HEAD.cut}%, ${HEAD.right}% 0, 100% 0, 100% 100%, 0 100%)`;
+  const headClip = `polygon(${HEAD.left}% 0, ${HEAD.right}% 0, ${HEAD.right}% ${HEAD.bottom}%, ${HEAD.diagBottomX}% ${HEAD.bottom}%, ${HEAD.left}% ${HEAD.diagTop}%)`;
 
   return (
     <div

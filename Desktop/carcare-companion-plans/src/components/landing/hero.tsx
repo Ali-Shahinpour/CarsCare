@@ -9,7 +9,7 @@ export function Hero({ children }: { children?: ReactNode }) {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end start"] });
   const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
   const bgScale = useTransform(scrollYProgress, [0, 1], [1.04, 1.15]);
-  const mascotX = useTransform(scrollYProgress, [0, 1], ["0%", "12%"]);
+  const mascotX = useTransform(scrollYProgress, [0, 1], ["0%", "5%"]);
 
   return (
     <section ref={ref} className="relative isolate overflow-hidden bg-[#0f1a30]" aria-label="مراقب خودرو">
