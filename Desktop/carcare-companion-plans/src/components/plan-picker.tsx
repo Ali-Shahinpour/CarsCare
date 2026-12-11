@@ -100,8 +100,8 @@ function PlanCard({
   return (
     <Card
       className={cn(
-        "flex flex-col rounded-3xl backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_25px_60px_-20px_rgba(59,130,246,0.45)]",
-        plan.popular && "cc-glow-border border-primary/60 shadow-lg lg:scale-[1.03]",
+        "flex flex-col rounded-2xl transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_25px_50px_-25px_rgba(15,26,48,0.35)]",
+        plan.popular && "border-2 border-[#13213c] shadow-lg",
       )}
     >
       <CardHeader className="pb-2">

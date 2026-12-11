@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { AtSign, Car, ExternalLink, Link2, MapPin, Package, Phone, Search, Store } from "lucide-react";
+import { AtSign, ExternalLink, Link2, MapPin, Package, Phone, Search, Store } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CarLoader } from "@/components/upload-animations";
@@ -37,8 +37,8 @@ function ShopPage() {
       <header className="sticky top-0 z-40 border-b border-white/10 bg-[#1f2a44]/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
           <Link to="/" className="flex items-center gap-2 font-bold text-white">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-500 to-blue-700 text-yellow-300 shadow-[0_0_20px_rgba(59,130,246,0.5)]">
-              <Car className="size-5" />
+            <span className="flex size-9 items-center justify-center rounded-xl bg-white p-1">
+              <img src="/images/logo.png" alt="لوگوی مراقب خودرو" className="size-full object-contain" />
             </span>
             مراقب خودرو
           </Link>

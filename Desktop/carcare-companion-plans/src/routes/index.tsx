@@ -1,42 +1,34 @@
 import { useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { motion, useMotionValueEvent, useScroll } from "framer-motion";
-import { ArrowLeft, Car, LayoutDashboard, Sparkles } from "lucide-react";
+import { ArrowLeft, LayoutDashboard, Menu, X } from "lucide-react";
 import { PlanPicker } from "@/components/plan-picker";
 import { savePlanIntent } from "@/lib/plan-intent";
-import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/use-auth";
 import { Hero } from "@/components/landing/hero";
 import { OilScene } from "@/components/landing/oil-scene";
 import {
-  CheckList,
-  DashboardPreview,
-  FeatureGrid,
-  ResaleBanner,
   CarWashWeather,
+  DashboardBand,
+  Features,
+  ReminderGallery,
+  SectionHeading,
   SellerSection,
-  RoadJourney,
-  ScrollProgress,
-  SectionTitle,
-  ServiceMarquee,
-  StatsBand,
 } from "@/components/landing/sections";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "مراقب خودرو | مدیریت هوشمند سرویس و نگهداری خودرو" },
+      { title: "مراقب خودرو | یادآور هوشمند سرویس، بیمه و معاینه فنی" },
       {
         name: "description",
         content:
-          "با مراقب خودرو تاریخچه سرویس، تخمین کارکرد، سررسید بیمه و معاینه فنی و هزینه‌های خودرو را یک‌جا مدیریت کنید و نزدیک هر موعد پیامک بگیرید.",
+          "سرویس‌ها، موعد بیمه، معاینه فنی و هزینه‌های خودرو را ثبت کنید و نزدیک هر موعد پیامک یادآوری بگیرید.",
       },
-      { property: "og:title", content: "مراقب خودرو | مدیریت هوشمند سرویس و نگهداری خودرو" },
-      {
-        property: "og:description",
-        content: "ثبت سرویس‌ها، پیامک یادآور، بایگانی مدارک و کنترل هزینه‌های خودرو در یک اپلیکیشن فارسی.",
-      },
+      { property: "og:title", content: "مراقب خودرو | یادآور هوشمند سرویس خودرو" },
+      { property: "og:description", content: "نزدیک هر موعد سرویس، بیمه و معاینه فنی پیامک یادآوری بگیرید." },
+      { property: "og:image", content: "/icon-512.png" },
     ],
   }),
   component: Landing,
@@ -45,10 +37,20 @@ export const Route = createFileRoute("/")({
 const NAV = [
   { href: "#services", label: "نحوه کار" },
   { href: "#features", label: "امکانات" },
-  { href: "#journey", label: "مسیر خودرو" },
   { href: "#plans", label: "پلن‌ها" },
   { href: "/shop", label: "فروشگاه" },
 ];
+
+function Logo({ light }: { light?: boolean }) {
+  return (
+    <Link to="/" className="flex items-center gap-2.5">
+      <span className="flex size-10 items-center justify-center rounded-xl bg-white p-1 shadow-sm ring-1 ring-black/5">
+        <img src="/images/logo.png" alt="لوگوی مراقب خودرو" className="size-full object-contain" />
+      </span>
+      <span className={cn("text-lg font-black", light ? "text-white" : "text-[#13213c]")}>مراقب خودرو</span>
+    </Link>
+  );
+}
 
 function Landing() {
   const { session, loading } = useAuth();
@@ -66,194 +68,180 @@ function Landing() {
 
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
-  useMotionValueEvent(scrollY, "change", (v) => setScrolled(v > 40));
+  const [menuOpen, setMenuOpen] = useState(false);
+  useMotionValueEvent(scrollY, "change", (v) => setScrolled(v > 30));
 
   const primaryCta = session ? (
-    <Button asChild size="lg" className="h-12 rounded-2xl px-7 text-base shadow-[0_0_40px_-5px_rgba(59,130,246,0.7)]">
-      <Link to="/dashboard">
-        <LayoutDashboard className="size-5" /> ورود به داشبورد
-      </Link>
-    </Button>
+    <Link
+      to="/dashboard"
+      className="inline-flex h-12 items-center gap-2 rounded-xl bg-yellow-400 px-7 text-base font-bold text-[#13213c] transition hover:bg-yellow-300"
+    >
+      <LayoutDashboard className="size-5" /> ورود به داشبورد
+    </Link>
   ) : (
-    <Button
-      size="lg"
+    <button
+      type="button"
       onClick={goFree}
-      className="group h-12 rounded-2xl px-7 text-base shadow-[0_0_40px_-5px_rgba(59,130,246,0.7)]"
+      className="group inline-flex h-12 items-center gap-2 rounded-xl bg-yellow-400 px-7 text-base font-bold text-[#13213c] transition hover:bg-yellow-300"
     >
       رایگان شروع کنید
       <ArrowLeft className="size-5 transition-transform group-hover:-translate-x-1" />
-    </Button>
+    </button>
   );
 
   return (
-    <div className="dark cc-graphite relative min-h-screen overflow-x-clip text-foreground">
-      <ScrollProgress />
-
-      {/* هدر شیشه‌ای */}
+    <div className="min-h-screen bg-white text-[#13213c]">
+      {/* هدر */}
       <header
         className={cn(
-          "fixed inset-x-0 top-0 z-50 transition-all duration-500",
-          scrolled ? "border-b border-white/10 bg-[#1f2b45]/75 backdrop-blur-xl" : "bg-transparent",
+          "fixed inset-x-0 top-0 z-50 transition-all duration-300",
+          scrolled ? "bg-white/95 shadow-[0_1px_0_rgba(15,26,48,0.08)] backdrop-blur" : "bg-transparent",
         )}
       >
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
-          <Link to="/" className="flex items-center gap-2 font-bold text-white">
-            <span className="relative flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-400 to-blue-600 text-white shadow-[0_0_24px_rgba(59,130,246,0.6)]">
-              <Car className="size-5" />
-            </span>
-            <span className="text-base">مراقب خودرو</span>
-          </Link>
+        <div className="mx-auto flex h-[72px] max-w-6xl items-center gap-8 px-5">
+          <Logo light={!scrolled} />
           <nav className="hidden items-center gap-1 md:flex">
             {NAV.map((n) => (
               <a
                 key={n.href}
                 href={n.href}
-                className="rounded-lg px-3 py-2 text-sm text-slate-300 transition-colors hover:bg-white/5 hover:text-white"
+                className={cn(
+                  "rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  scrolled ? "text-slate-600 hover:text-[#13213c]" : "text-white/80 hover:text-white",
+                )}
               >
                 {n.label}
               </a>
             ))}
           </nav>
-          <div className="ms-auto flex items-center gap-2">
+          <div className="ms-auto hidden items-center gap-2 md:flex">
             {loading ? null : session ? (
-              <Button asChild size="sm" className="rounded-xl">
-                <Link to="/dashboard">داشبورد</Link>
-              </Button>
+              <Link to="/dashboard" className="rounded-xl bg-yellow-400 px-4 py-2 text-sm font-bold text-[#13213c] hover:bg-yellow-300">
+                داشبورد
+              </Link>
             ) : (
               <>
-                <Button asChild variant="ghost" size="sm" className="text-slate-200 hover:bg-white/10 hover:text-white">
-                  <Link to="/login">ورود</Link>
-                </Button>
-                <Button size="sm" onClick={goFree} className="rounded-xl">
+                <Link
+                  to="/login"
+                  className={cn("rounded-xl px-4 py-2 text-sm font-semibold", scrolled ? "text-[#13213c] hover:bg-slate-100" : "text-white hover:bg-white/10")}
+                >
+                  ورود
+                </Link>
+                <button type="button" onClick={goFree} className="rounded-xl bg-yellow-400 px-4 py-2 text-sm font-bold text-[#13213c] hover:bg-yellow-300">
                   شروع رایگان
-                </Button>
+                </button>
               </>
             )}
           </div>
+          <button
+            type="button"
+            className={cn("ms-auto rounded-lg p-2 md:hidden", scrolled ? "text-[#13213c]" : "text-white")}
+            onClick={() => setMenuOpen((v) => !v)}
+            aria-label="منو"
+          >
+            {menuOpen ? <X className="size-6" /> : <Menu className="size-6" />}
+          </button>
         </div>
+        {menuOpen && (
+          <div className="border-t border-slate-100 bg-white px-5 pb-5 pt-2 shadow-lg md:hidden">
+            {NAV.map((n) => (
+              <a key={n.href} href={n.href} onClick={() => setMenuOpen(false)} className="block py-3 text-base font-medium text-[#13213c]">
+                {n.label}
+              </a>
+            ))}
+            <div className="mt-3 flex gap-2">
+              <Link to={session ? "/dashboard" : "/login"} className="flex-1 rounded-xl border border-slate-200 py-2.5 text-center font-semibold">
+                {session ? "داشبورد" : "ورود"}
+              </Link>
+              {!session && (
+                <button type="button" onClick={goFree} className="flex-1 rounded-xl bg-yellow-400 py-2.5 font-bold">
+                  شروع رایگان
+                </button>
+              )}
+            </div>
+          </div>
+        )}
       </header>
 
       <main>
         <Hero>
           {primaryCta}
-          <Button
-            asChild
-            size="lg"
-            variant="outline"
-            className="h-12 rounded-2xl border-white/20 bg-white/5 px-7 text-base text-white backdrop-blur hover:bg-white/10 hover:text-white"
+          <a
+            href="#services"
+            className="inline-flex h-12 items-center rounded-xl border border-white/30 px-7 text-base font-semibold text-white transition hover:bg-white/10"
           >
-            <a href="#services">ببینید چطور کار می‌کند</a>
-          </Button>
+            نحوه کار
+          </a>
         </Hero>
-
-        <ServiceMarquee />
 
         <OilScene />
 
-        <section id="features" className="relative mx-auto max-w-6xl scroll-mt-20 px-4 py-28">
-          <SectionTitle
-            kicker="امکانات"
-            title={
-              <>
-                هر چیزی که برای <span className="cc-text-gradient">نگهداری خودرو</span> لازم دارید
-              </>
-            }
-          />
-          <FeatureGrid />
+        <section id="features" className="scroll-mt-20 bg-white px-5 py-24">
+          <div className="mx-auto max-w-6xl">
+            <SectionHeading eyebrow="امکانات" title="هر چیزی که برای نگهداری خودرو لازم دارید" />
+            <Features />
+          </div>
         </section>
 
-        <section className="px-4 pb-10">
-          <ResaleBanner />
+        <section className="bg-[#0f1a30]">
+          <ReminderGallery />
         </section>
 
-        <section id="journey" className="relative isolate scroll-mt-20 overflow-hidden px-4 py-24">
-          {/* آمپرهای واقعی در پس‌زمینه */}
-          <div
-            className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-cover bg-center opacity-35"
-            style={{ backgroundImage: "url('/images/dashboard-gauges.jpg')" }}
-          />
-          <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-gradient-to-b from-[#22304d]/40 via-[#1f2b45]/80 to-[#1f2b45]" />
-          <SectionTitle
-            kicker="مسیر خودروی شما"
-            title={
-              <>
-                ۶۰ هزار کیلومتر، <span className="cc-text-gradient">بدون حتی یک فراموشی</span>
-              </>
-            }
-          />
-          <RoadJourney />
+        <section className="bg-[#f6f7fa] px-5 py-24">
+          <div className="mx-auto max-w-6xl">
+            <CarWashWeather />
+          </div>
         </section>
 
-        <section className="relative px-4 py-24">
-          <CarWashWeather />
+        <DashboardBand ctaHref={session ? "/dashboard" : "/register"} />
+
+        <section id="sellers" className="scroll-mt-20 bg-white px-5 py-24">
+          <div className="mx-auto max-w-6xl">
+            <SellerSection ctaHref={session ? "/seller" : "/register"} />
+          </div>
         </section>
 
-        <section className="relative overflow-hidden px-4 py-28">
-          <SectionTitle
-            kicker="داشبورد"
-            title={
-              <>
-                همه‌چیز در <span className="cc-text-gradient">یک نگاه</span>
-              </>
-            }
-          />
-          <DashboardPreview />
-        </section>
-
-        <section id="sellers" className="relative scroll-mt-20 px-4 py-24">
-          <SellerSection ctaHref={session ? "/seller" : "/register"} />
-        </section>
-
-        <section className="mx-auto max-w-6xl px-4 pb-24 pt-10">
-          <StatsBand />
-        </section>
-
-        <section id="plans" className="relative mx-auto max-w-6xl scroll-mt-20 px-4 pb-24">
-          <div className="pointer-events-none absolute inset-x-0 top-20 -z-0 mx-auto h-72 max-w-3xl rounded-full bg-blue-500/10 blur-3xl" />
-          <SectionTitle
-            kicker="پلن‌ها و قیمت‌ها"
-            title="پلن مناسب خود را انتخاب کنید"
-            text="رایگان شروع کنید؛ پلن‌های ۱، ۳، ۶ و ۱۲ ماهه."
-          />
-          <div className="relative">
+        <section id="plans" className="scroll-mt-20 bg-[#f6f7fa] px-5 py-24">
+          <div className="mx-auto max-w-6xl">
+            <SectionHeading eyebrow="پلن‌ها" title="پلن مناسب خود را انتخاب کنید" />
             <PlanPicker onFree={goFree} onPaid={goPaid} freeLabel="شروع رایگان" paidLabel="انتخاب و ثبت‌نام" />
           </div>
         </section>
 
-        <section className="px-4 pb-28">
+        {/* دعوت به ثبت‌نام */}
+        <section className="relative isolate overflow-hidden bg-[#0f1a30] px-5 py-24">
+          <img
+            src="/images/mercedes-white-sunset.jpg"
+            alt=""
+            loading="lazy"
+            className="absolute inset-0 -z-10 size-full object-cover opacity-60"
+          />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-l from-[#0f1a30] via-[#0f1a30]/75 to-[#0f1a30]/20" />
           <motion.div
-            initial={{ opacity: 0, y: 40, scale: 0.96 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="cc-glow-border cc-noise relative isolate mx-auto max-w-5xl overflow-hidden rounded-[32px] border border-white/10 bg-[#26334f] p-10 text-center md:p-16"
+            transition={{ duration: 0.7 }}
+            className="mx-auto max-w-6xl"
           >
-            <div
-              className="absolute inset-0 -z-10 bg-cover bg-center"
-              style={{ backgroundImage: "url('/images/mercedes-white-sunset.jpg')" }}
-            />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#172038]/95 via-[#172038]/75 to-[#172038]/40" />
-            <div className="pointer-events-none absolute -top-24 left-1/2 size-80 -translate-x-1/2 rounded-full bg-blue-500/20 blur-3xl" />
-            <Sparkles className="relative mx-auto size-8 text-yellow-300" />
-            <h2 className="relative mt-4 text-3xl font-black text-white md:text-5xl">
-              از امروز، <span className="cc-text-gradient">هیچ موعدی</span> را فراموش نکنید
+            <h2 className="max-w-xl text-3xl font-black leading-[1.45] text-white md:text-5xl md:leading-[1.35]">
+              همین حالا خودرویتان را ثبت کنید
             </h2>
-            <div className="relative mx-auto mt-6 flex w-fit">
-              <CheckList items={["پلن رایگان", "بدون کارت بانکی"]} />
-            </div>
-            <div className="relative mt-8 flex justify-center">{primaryCta}</div>
+            <p className="mt-4 text-white/75">کمتر از یک دقیقه طول می‌کشد.</p>
+            <div className="mt-8">{primaryCta}</div>
           </motion.div>
         </section>
       </main>
 
-      <footer className="border-t border-white/5 py-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 text-xs text-slate-400 md:flex-row">
-          <span>مراقب خودرو — مدیریت هوشمند سرویس و نگهداری خودرو</span>
-          <span className="flex gap-4">
-            <Link to="/login" className="hover:text-slate-300">ورود</Link>
-            <Link to="/register" className="hover:text-slate-300">ثبت‌نام</Link>
-            <a href="#plans" className="hover:text-slate-300">پلن‌ها</a>
-          </span>
+      <footer className="border-t border-slate-200 bg-white px-5 py-10">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-5 md:flex-row">
+          <Logo />
+          <nav className="flex flex-wrap justify-center gap-6 text-sm text-slate-500">
+            <a href="#features" className="hover:text-[#13213c]">امکانات</a>
+            <a href="#plans" className="hover:text-[#13213c]">پلن‌ها</a>
+            <a href="/shop" className="hover:text-[#13213c]">فروشگاه</a>
+            <Link to="/login" className="hover:text-[#13213c]">ورود</Link>
+          </nav>
         </div>
       </footer>
     </div>

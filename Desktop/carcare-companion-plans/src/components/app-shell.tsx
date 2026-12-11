@@ -75,8 +75,8 @@ export function AppShell({
       <header className="sticky top-0 z-30 border-b bg-background/70 shadow-[0_1px_0_0_rgba(255,255,255,0.04)] backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
           <Link to="/dashboard" className="flex items-center gap-2 font-bold text-primary">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 text-white shadow-[0_0_20px_rgba(34,211,238,0.45)]">
-              <Car className="size-5" />
+            <span className="flex size-9 items-center justify-center rounded-xl bg-white p-1 shadow-sm ring-1 ring-black/5">
+              <img src="/images/logo.png" alt="لوگوی مراقب خودرو" className="size-full object-contain" />
             </span>
             <span className="text-base">مراقب خودرو</span>
           </Link>

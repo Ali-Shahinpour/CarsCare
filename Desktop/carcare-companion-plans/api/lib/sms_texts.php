@@ -137,14 +137,9 @@ function sms_text_renewal(string $planName, string $expiresAt): string
 /** پیامک کارواش: هوای ۷ روز آینده بدون بارندگی */
 function sms_text_carwash(string $city, string $car): string
 {
-    $where = $city !== '' ? "هوای {$city}" : 'هوای شهر شما';
-    $carPart = trim($car) !== '' ? ' ' . fa_digits(trim($car)) . ' شما' : ' خودروی شما';
-    $openers = [
-        "{$where} تا یک هفته آینده آفتابی و بدون باران پیش‌بینی شده؛ با خیال راحت{$carPart} را به کارواش ببرید، حمامش هدر نمی‌رود!",
-        "خبر خوب: طبق پیش‌بینی، {$where} تا ۷ روز آینده بارانی نیست. وقت خوبی است تا{$carPart} را بشویید.",
-        "{$where} تا یک هفته خشک و صاف است؛ زمان مناسبی برای کارواش و واکس{$carPart}.",
-    ];
-    return "مراقب خودرو:\n" . $openers[array_rand($openers)];
+    $where = $city !== '' ? "هوای {$city}" : 'هوا';
+    $car = trim($car) !== '' ? fa_digits(trim($car)) : 'ماشین';
+    return "مراقب خودرو:\nچک کردم، {$where} تا هفته آینده آفتابیه؛ وقت خوبیه که {$car} رو یه کارواش ببریم.";
 }
 
 /** لینک کوتاه مراکز معاینه فنی نزدیک (در پیامک معاینه فنی اضافه می‌شود) */
