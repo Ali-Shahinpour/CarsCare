@@ -13,6 +13,7 @@ import {
   Sparkles,
   ShieldCheck,
   PackageCheck,
+  Store,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { PlanBanner } from "@/components/plan-banner";
@@ -29,6 +30,7 @@ const NAV = [
   { to: "/maintenance", label: "سرویس‌ها", icon: Wrench },
   { to: "/recommendations", label: "بازارچه قطعات", icon: PackageCheck },
   { to: "/reminders", label: "یادآورها", icon: BellRing },
+  { to: "/seller", label: "فروشگاه من", icon: Store },
   { to: "/billing", label: "اشتراک", icon: Sparkles },
   { to: "/profile", label: "پروفایل", icon: User },
 ] as const;

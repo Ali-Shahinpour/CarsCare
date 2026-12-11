@@ -354,6 +354,83 @@ export async function fetchInspectionCenters(): Promise<InspectionCenters> {
   return request<InspectionCenters>("places/inspection");
 }
 
+// ---------------- Shop & sellers ----------------
+
+export type ShopCategories = Record<string, string>;
+export type Shop = {
+  id: string;
+  shop_name: string;
+  category: string;
+  description: string | null;
+  website_url: string | null;
+  instagram: string | null;
+  phone: string | null;
+  city: string | null;
+  product_count: number;
+};
+export type ShopProduct = {
+  id: string;
+  shop_id: string;
+  shop_name: string | null;
+  title: string;
+  url: string;
+  price: number | null;
+  category: string;
+  image_url: string | null;
+  city: string | null;
+};
+export type ShopListing = { shops: Shop[]; products: ShopProduct[]; categories: ShopCategories };
+export type SellerData = { shop: Shop | null; products: ShopProduct[]; categories: ShopCategories };
+export type ShopInput = {
+  shop_name: string;
+  category: string;
+  description?: string | null;
+  website_url?: string | null;
+  instagram?: string | null;
+  phone?: string | null;
+  city?: string | null;
+};
+export type ProductInput = { title: string; url: string; price?: string | number | null; category: string };
+
+export const shopKey = ["shop"] as const;
+export const sellerKey = ["seller"] as const;
+
+export async function fetchShop(params: { q?: string; category?: string; city?: string } = {}): Promise<ShopListing> {
+  const qs = new URLSearchParams();
+  Object.entries(params).forEach(([k, v]) => v && qs.set(k, v));
+  const tail = qs.toString();
+  return request<ShopListing>(`shop/${tail ? `?${tail}` : ""}`);
+}
+export async function fetchSeller(): Promise<SellerData> {
+  return request<SellerData>("seller");
+}
+export async function saveShop(input: ShopInput): Promise<SellerData> {
+  return request<SellerData>("seller", { method: "PUT", body: JSON.stringify(input) });
+}
+export async function deleteShop(): Promise<void> {
+  await request<null>("seller", { method: "DELETE" });
+}
+export async function createProduct(input: ProductInput): Promise<ShopProduct> {
+  return request<ShopProduct>("seller/products", { method: "POST", body: JSON.stringify(input) });
+}
+export async function updateProduct(id: string, input: Partial<ProductInput>): Promise<ShopProduct> {
+  return request<ShopProduct>(`seller/products/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(input),
+  });
+}
+export async function deleteProduct(id: string): Promise<void> {
+  await request<null>(`seller/products/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+export async function uploadProductImage(id: string, file: File): Promise<ShopProduct> {
+  const formData = new FormData();
+  formData.append("file", file);
+  return requestForm<ShopProduct>(`seller/products/${encodeURIComponent(id)}/image`, {
+    method: "POST",
+    body: formData,
+  });
+}
+
 // ---------------- Vehicles ----------------
 
 export const vehiclesKey = ["vehicles"] as const;

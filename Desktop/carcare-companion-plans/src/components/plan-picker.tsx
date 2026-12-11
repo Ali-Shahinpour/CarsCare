@@ -100,7 +100,7 @@ function PlanCard({
   return (
     <Card
       className={cn(
-        "flex flex-col rounded-3xl backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_25px_60px_-20px_rgba(34,211,238,0.45)]",
+        "flex flex-col rounded-3xl backdrop-blur-xl transition-all duration-300 hover:-translate-y-1.5 hover:shadow-[0_25px_60px_-20px_rgba(59,130,246,0.45)]",
         plan.popular && "cc-glow-border border-primary/60 shadow-lg lg:scale-[1.03]",
       )}
     >

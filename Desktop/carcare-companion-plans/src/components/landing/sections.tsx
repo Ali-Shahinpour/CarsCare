@@ -24,10 +24,15 @@ import {
   Sparkles,
   Wrench,
   type LucideIcon,
+  Link2,
+  PackagePlus,
+  Disc3,
+  BatteryCharging,
+  Store,
+  ExternalLink,
 } from "lucide-react";
 import { formatNumber, toPersianDigits } from "@/lib/format";
-import { LottieSlot } from "@/components/lottie-slot";
-import { Sedan } from "@/components/upload-animations";
+import { CarWashPhoto } from "./car-wash-photo";
 
 /* ---------------- نوار پیشرفت اسکرول ---------------- */
 export function ScrollProgress() {
@@ -36,7 +41,7 @@ export function ScrollProgress() {
   return (
     <motion.div
       style={{ scaleX, originX: 1 }}
-      className="fixed inset-x-0 top-0 z-[60] h-[3px] bg-gradient-to-l from-cyan-400 via-violet-400 to-amber-400 shadow-[0_0_12px_rgba(34,211,238,0.8)]"
+      className="fixed inset-x-0 top-0 z-[60] h-[3px] bg-gradient-to-l from-blue-400 via-blue-400 to-yellow-400 shadow-[0_0_12px_rgba(59,130,246,0.8)]"
     />
   );
 }
@@ -63,7 +68,7 @@ export function ServiceMarquee() {
       <div className="cc-marquee flex w-max gap-10">
         {items.map((t, i) => (
           <span key={i} className="flex items-center gap-3 whitespace-nowrap text-sm font-medium text-slate-300">
-            <Sparkles className="size-3.5 text-amber-300/70" />
+            <Sparkles className="size-3.5 text-yellow-300/70" />
             {t}
           </span>
         ))}
@@ -82,7 +87,7 @@ export function SectionTitle({ kicker, title, text }: { kicker: string; title: R
       transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
       className="mx-auto mb-12 max-w-2xl text-center"
     >
-      <p className="mb-3 text-xs font-semibold tracking-widest text-cyan-300">{kicker}</p>
+      <p className="mb-3 text-xs font-semibold tracking-widest text-blue-300">{kicker}</p>
       <h2 className="text-3xl font-black leading-tight text-white md:text-4xl">{title}</h2>
       {text && <p className="mt-4 text-sm leading-7 text-slate-300 md:text-base">{text}</p>}
     </motion.div>
@@ -92,12 +97,12 @@ export function SectionTitle({ kicker, title, text }: { kicker: string; title: R
 /* ---------------- کارت‌های امکانات با نورافکن و تیلت سه‌بعدی ---------------- */
 type Feature = { icon: LucideIcon; title: string; text: string; tone: string };
 const FEATURES: Feature[] = [
-  { icon: Car, title: "پروفایل کامل خودروها", text: "برند، مدل، سال، پلاک و کیلومتر هر خودرو؛ برای یک ماشین یا یک ناوگان.", tone: "from-cyan-400/25" },
-  { icon: Wrench, title: "تاریخچه سرویس", text: "هر سرویس با تاریخ شمسی، کیلومتر، هزینه و توضیح. سابقه‌ای که موقع فروش ارزش خودرو را بالا می‌برد.", tone: "from-violet-400/25" },
-  { icon: Gauge, title: "تخمین کارکرد هوشمند", text: "میانگین کارکرد روزانه از دو سرویس آخر محاسبه و موعد کیلومتری پیش‌بینی می‌شود.", tone: "from-amber-400/25" },
-  { icon: MessageSquareText, title: "پیامک یادآور", text: "چند روز قبل از سررسید سرویس، بیمه و معاینه فنی پیامک دریافت کنید.", tone: "from-emerald-400/25" },
-  { icon: ShieldCheck, title: "بایگانی مدارک", text: "عکس بیمه‌نامه و کارت معاینه فنی را آپلود کنید؛ همیشه در جیب شما.", tone: "from-sky-400/25" },
-  { icon: Receipt, title: "کنترل هزینه‌ها", text: "مجموع خرج نگهداری به تومان و روند هزینه‌ها؛ بدانید ماشین چقدر برایتان آب می‌خورد.", tone: "from-rose-400/25" },
+  { icon: Car, title: "همه خودروها", text: "مشخصات و کیلومتر همه خودروهایتان در یک جا.", tone: "from-blue-400/25" },
+  { icon: Wrench, title: "تاریخچه سرویس", text: "هر سرویس با تاریخ، کیلومتر و هزینه.", tone: "from-blue-400/25" },
+  { icon: Gauge, title: "تخمین کارکرد", text: "از دو سرویس آخر، موعد بعدی را پیش‌بینی می‌کنیم.", tone: "from-yellow-400/25" },
+  { icon: MessageSquareText, title: "پیامک یادآور", text: "قبل از سررسید سرویس، بیمه و معاینه فنی.", tone: "from-emerald-400/25" },
+  { icon: ShieldCheck, title: "مدارک خودرو", text: "عکس بیمه‌نامه و معاینه فنی، همیشه همراه شما.", tone: "from-blue-400/25" },
+  { icon: Receipt, title: "هزینه‌ها", text: "بدانید نگهداری هر خودرو چقدر خرج دارد.", tone: "from-rose-400/25" },
 ];
 
 export function FeatureGrid() {
@@ -116,7 +121,7 @@ function FeatureCard({ feature, index }: { feature: Feature; index: number }) {
   const my = useMotionValue(50);
   const rx = useSpring(useMotionValue(0), { stiffness: 200, damping: 20 });
   const ry = useSpring(useMotionValue(0), { stiffness: 200, damping: 20 });
-  const bg = useMotionTemplate`radial-gradient(380px circle at ${mx}% ${my}%, rgba(56,189,248,0.16), transparent 45%)`;
+  const bg = useMotionTemplate`radial-gradient(380px circle at ${mx}% ${my}%, rgba(59,130,246,0.16), transparent 45%)`;
 
   return (
     <motion.div
@@ -155,11 +160,11 @@ function FeatureCard({ feature, index }: { feature: Feature; index: number }) {
 
 /* ---------------- مسیر جاده: ماشین با اسکرول حرکت می‌کند ---------------- */
 const MILESTONES: { km: number; icon: LucideIcon; title: string; text: string; color: string; image?: string }[] = [
-  { km: 0, icon: Car, title: "خودرو را اضافه کنید", text: "کیلومتر فعلی و مشخصات را وارد کنید؛ کمتر از یک دقیقه.", color: "text-cyan-300" },
-  { km: 4500, icon: MessageSquareText, title: "پیامک: تعویض روغن نزدیک است", text: "حدود ۵۰۰ کیلومتر مانده؛ قبل از اینکه دیر شود خبردار می‌شوید.", color: "text-amber-300" },
-  { km: 12000, icon: ShieldCheck, title: "سه روز تا تمدید بیمه ثالث", text: "عکس بیمه‌نامه جدید را آپلود کنید و تاریخ بعدی خودکار ثبت شود.", color: "text-emerald-300" },
-  { km: 30000, icon: ClipboardCheck, title: "معاینه فنی", text: "سه روز مانده به سررسید پیامک می‌گیرید، همراه با لینک نزدیک‌ترین مراکز معاینه فنی روی نشان.", color: "text-sky-300", image: "/images/inspection-center.jpg" },
-  { km: 60000, icon: Cog, title: "تسمه تایم", text: "مهم‌ترین و گران‌ترین سرویس؛ مراقب خودرو حواسش هست.", color: "text-rose-300" },
+  { km: 0, icon: Car, title: "ثبت خودرو", text: "مشخصات و کیلومتر فعلی؛ کمتر از یک دقیقه.", color: "text-blue-300" },
+  { km: 4500, icon: MessageSquareText, title: "تعویض روغن", text: "۵۰۰ کیلومتر مانده به موعد، پیامک می‌گیرید.", color: "text-yellow-300" },
+  { km: 12000, icon: ShieldCheck, title: "بیمه ثالث", text: "سه روز مانده به سررسید، پیامک تمدید.", color: "text-emerald-300" },
+  { km: 30000, icon: ClipboardCheck, title: "معاینه فنی", text: "پیامک یادآور با لینک نزدیک‌ترین مراکز در نشان.", color: "text-blue-300", image: "/images/inspection-center.jpg" },
+  { km: 60000, icon: Cog, title: "تسمه تایم", text: "گران‌ترین سرویس را هم فراموش نمی‌کنید.", color: "text-rose-300" },
 ];
 
 export function RoadJourney() {
@@ -172,8 +177,8 @@ export function RoadJourney() {
   return (
     <div ref={ref} className="relative mx-auto max-w-4xl">
       {/* کیلومترشمار شناور */}
-      <div className="sticky top-24 z-20 mx-auto mb-10 flex w-fit items-center gap-3 rounded-2xl border border-white/10 bg-[#353a43]/85 px-5 py-3 font-display tabular-nums shadow-[0_0_40px_-10px_rgba(34,211,238,0.6)] backdrop-blur-xl">
-        <Gauge className="size-5 text-cyan-300" />
+      <div className="sticky top-24 z-20 mx-auto mb-10 flex w-fit items-center gap-3 rounded-2xl border border-white/10 bg-[#26334f]/85 px-5 py-3 font-display tabular-nums shadow-[0_0_40px_-10px_rgba(59,130,246,0.6)] backdrop-blur-xl">
+        <Gauge className="size-5 text-blue-300" />
         <motion.span className="min-w-20 text-center text-xl font-black text-white">{odo}</motion.span>
         <span className="text-xs text-slate-300">کیلومتر</span>
       </div>
@@ -182,9 +187,9 @@ export function RoadJourney() {
         {/* جاده */}
         <div className="absolute inset-y-0 right-6 w-3 rounded-full bg-slate-800 md:right-1/2 md:translate-x-1/2">
           <div className="absolute inset-x-[5px] inset-y-0 bg-[repeating-linear-gradient(to_bottom,rgba(255,255,255,0.35)_0_14px,transparent_14px_28px)]" />
-          <motion.div style={{ scaleY: p, originY: 0 }} className="absolute inset-0 rounded-full bg-gradient-to-b from-cyan-400 via-violet-400 to-amber-400 shadow-[0_0_20px_rgba(34,211,238,0.7)]" />
+          <motion.div style={{ scaleY: p, originY: 0 }} className="absolute inset-0 rounded-full bg-gradient-to-b from-blue-400 via-blue-400 to-yellow-400 shadow-[0_0_20px_rgba(59,130,246,0.7)]" />
           <motion.div style={{ top: carTop }} className="absolute left-1/2 z-10 -translate-x-1/2 -translate-y-1/2">
-            <span className="flex size-11 items-center justify-center rounded-2xl border border-cyan-300/50 bg-[#30353d] text-cyan-300 shadow-[0_0_30px_rgba(34,211,238,0.8)]">
+            <span className="flex size-11 items-center justify-center rounded-2xl border border-blue-300/50 bg-[#24314d] text-blue-300 shadow-[0_0_30px_rgba(59,130,246,0.8)]">
               <Car className="size-6" />
             </span>
           </motion.div>
@@ -237,21 +242,21 @@ export function DashboardPreview() {
   return (
     <div ref={ref} className="[perspective:1600px]">
       <motion.div style={{ rotateX, scale, y }} className="relative mx-auto max-w-5xl origin-bottom">
-        <motion.div style={{ opacity: glow }} className="absolute -inset-10 -z-10 rounded-[48px] bg-[radial-gradient(ellipse_at_center,rgba(34,211,238,0.25),transparent_65%)] blur-2xl" />
-        <div className="cc-glow-border overflow-hidden rounded-[28px] border border-white/10 bg-[#30353d]/95 shadow-2xl backdrop-blur-2xl">
+        <motion.div style={{ opacity: glow }} className="absolute -inset-10 -z-10 rounded-[48px] bg-[radial-gradient(ellipse_at_center,rgba(59,130,246,0.25),transparent_65%)] blur-2xl" />
+        <div className="cc-glow-border overflow-hidden rounded-[28px] border border-white/10 bg-[#24314d]/95 shadow-2xl backdrop-blur-2xl">
           {/* نوار بالا */}
           <div className="flex items-center gap-2 border-b border-white/5 px-5 py-3">
             <span className="size-3 rounded-full bg-rose-400/80" />
-            <span className="size-3 rounded-full bg-amber-400/80" />
+            <span className="size-3 rounded-full bg-yellow-400/80" />
             <span className="size-3 rounded-full bg-emerald-400/80" />
             <span className="mx-auto flex items-center gap-2 rounded-lg bg-white/5 px-4 py-1 text-[11px] text-slate-300">
               <LayoutDashboard className="size-3.5" /> carscare.ir/dashboard
             </span>
           </div>
           <div className="grid gap-4 p-4 md:grid-cols-[1fr_1fr_1fr_1fr] md:p-6">
-            <StatTile icon={Car} label="خودروها" value={3} tone="text-cyan-300" start={inView} />
-            <StatTile icon={Wrench} label="سرویس‌های ثبت‌شده" value={47} tone="text-violet-300" start={inView} />
-            <StatTile icon={BellRing} label="یادآور فعال" value={9} tone="text-amber-300" start={inView} />
+            <StatTile icon={Car} label="خودروها" value={3} tone="text-blue-300" start={inView} />
+            <StatTile icon={Wrench} label="سرویس‌های ثبت‌شده" value={47} tone="text-blue-300" start={inView} />
+            <StatTile icon={BellRing} label="یادآور فعال" value={9} tone="text-yellow-300" start={inView} />
             <StatTile icon={Receipt} label="هزینه امسال (میلیون تومان)" value={38} tone="text-emerald-300" start={inView} />
 
             <div className="rounded-2xl border border-white/5 bg-white/[0.06] p-4 md:col-span-3">
@@ -266,7 +271,7 @@ export function DashboardPreview() {
                     initial={{ height: 0 }}
                     animate={inView ? { height: `${h}%` } : { height: 0 }}
                     transition={{ delay: 0.3 + i * 0.06, duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-                    className="flex-1 rounded-t-lg bg-gradient-to-t from-cyan-600/40 to-cyan-300 shadow-[0_0_14px_rgba(34,211,238,0.35)]"
+                    className="flex-1 rounded-t-lg bg-gradient-to-t from-blue-600/40 to-blue-300 shadow-[0_0_14px_rgba(59,130,246,0.35)]"
                   />
                 ))}
               </div>
@@ -275,9 +280,9 @@ export function DashboardPreview() {
             <div className="grid gap-2 rounded-2xl border border-white/5 bg-white/[0.06] p-4">
               <span className="text-xs font-semibold text-slate-200">سررسیدهای نزدیک</span>
               {[
-                { icon: Droplets, t: "تعویض روغن", d: "۴۲۰ کیلومتر", c: "text-amber-300" },
+                { icon: Droplets, t: "تعویض روغن", d: "۴۲۰ کیلومتر", c: "text-yellow-300" },
                 { icon: ShieldCheck, t: "بیمه ثالث", d: "۱۲ روز", c: "text-emerald-300" },
-                { icon: ClipboardCheck, t: "معاینه فنی", d: "۴۰ روز", c: "text-sky-300" },
+                { icon: ClipboardCheck, t: "معاینه فنی", d: "۴۰ روز", c: "text-blue-300" },
               ].map((r, i) => (
                 <motion.div
                   key={r.t}
@@ -300,7 +305,7 @@ export function DashboardPreview() {
           initial={{ opacity: 0, scale: 0.6, y: 30 }}
           animate={inView ? { opacity: 1, scale: 1, y: 0 } : {}}
           transition={{ delay: 1.4, type: "spring", stiffness: 180, damping: 14 }}
-          className="absolute -bottom-8 -left-2 hidden w-64 rounded-2xl border border-white/10 bg-[#3c414b]/95 p-3 shadow-[0_20px_60px_-10px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:block md:-left-8"
+          className="absolute -bottom-8 -left-2 hidden w-64 rounded-2xl border border-white/10 bg-[#2c3a5c]/95 p-3 shadow-[0_20px_60px_-10px_rgba(0,0,0,0.8)] backdrop-blur-xl sm:block md:-left-8"
         >
           <div className="flex items-center gap-2 text-[11px] text-slate-300">
             <MessageSquareText className="size-4 text-emerald-300" /> پیامک · همین الان
@@ -414,21 +419,17 @@ export function ResaleBanner() {
           style={{ scale, x }}
           className="absolute inset-0 size-full object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-l from-[#2c3038] via-[#2c3038]/70 to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#2c3038]/80 via-transparent to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-l from-[#1f2b45] via-[#1f2b45]/70 to-transparent" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#1f2b45]/80 via-transparent to-transparent" />
         <motion.div style={{ y: cardY }} className="absolute inset-y-0 right-0 flex max-w-lg items-center p-6 md:p-12">
           <div>
-            <p className="mb-3 text-xs font-semibold tracking-widest text-amber-300">ارزش خودروی شما</p>
+            <p className="mb-3 text-xs font-semibold tracking-widest text-yellow-300">ارزش خودروی شما</p>
             <h3 className="text-2xl font-black leading-snug text-white md:text-4xl">
-              سابقه سرویس کامل، یعنی <span className="cc-text-gradient">فروش بهتر و سریع‌تر</span>
+              سابقه سرویس کامل، <span className="cc-text-gradient">فروش بهتر</span>
             </h3>
             <p className="mt-4 text-sm leading-7 text-slate-200 md:text-base">
-              خریدار به خودرویی که همه سرویس‌ها، تعویض روغن‌ها و تمدیدهایش با تاریخ و کیلومتر ثبت شده
-              بیشتر اعتماد می‌کند. مراقب خودرو این شناسنامه را خودکار برایتان می‌سازد.
+              تاریخچه کامل سرویس، اعتماد خریدار را جلب می‌کند.
             </p>
-            <div className="mt-6">
-              <CheckList items={["تاریخچه کامل با تاریخ شمسی و کیلومتر", "عکس فاکتورها و مدارک در یک جا", "گزارش هزینه‌ها برای هر خودرو"]} />
-            </div>
           </div>
         </motion.div>
       </div>
@@ -437,60 +438,25 @@ export function ResaleBanner() {
 }
 
 /* ---------------- هوا خوب است؟ وقت کارواش (پیامک بر اساس پیش‌بینی هوا) ---------------- */
-const WEEK = ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"];
-
-function CarWashFallback() {
-  return (
-    <svg viewBox="0 0 320 200" className="w-full" aria-hidden="true">
-      <defs>
-        <radialGradient id="sun-g" cx="0.5" cy="0.5" r="0.5">
-          <stop offset="0" stopColor="#fde68a" />
-          <stop offset="0.6" stopColor="#f59e0b" />
-          <stop offset="1" stopColor="#f59e0b" stopOpacity="0" />
-        </radialGradient>
-      </defs>
-      <g className="cc-spin-slow" style={{ transformBox: "fill-box", transformOrigin: "center" }}>
-        <circle cx="262" cy="46" r="34" fill="url(#sun-g)" />
-        {Array.from({ length: 10 }, (_, i) => (
-          <rect key={i} x="261" y="2" width="2" height="10" rx="1" fill="#fcd34d" transform={`rotate(${i * 36} 262 46)`} />
-        ))}
-      </g>
-      <circle cx="262" cy="46" r="16" fill="#fde68a" />
-      <rect x="0" y="168" width="320" height="32" fill="#3f444c" />
-      <g transform="translate(66 96) scale(1.7)">
-        <Sedan id="wash" color={["#e5e7eb", "#6b7280"]} />
-      </g>
-      {/* آب و کف */}
-      {Array.from({ length: 9 }, (_, i) => (
-        <circle key={i} cx={80 + i * 20} cy={70} r="2.6" fill="#7dd3fc" className="cc-drop" style={{ animationDelay: `${(i % 4) * 0.22}s` }} />
-      ))}
-      {Array.from({ length: 6 }, (_, i) => (
-        <circle key={`b${i}`} cx={84 + i * 30} cy={150 - (i % 2) * 10} r={4 + (i % 3)} fill="#fff" opacity="0.75" className="cc-float" style={{ animationDuration: `${2 + i * 0.3}s` }} />
-      ))}
-      <path d="M70 64 H250" stroke="#94a3b8" strokeWidth="6" strokeLinecap="round" />
-      <path d="M250 64 V30" stroke="#94a3b8" strokeWidth="6" strokeLinecap="round" />
-    </svg>
-  );
-}
+const WEEK = ["ش", "ی", "د", "س", "چ", "پ", "ج"];
 
 export function CarWashWeather() {
   return (
-    <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-2">
+    <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1fr_1.15fr]">
       <motion.div
         initial={{ opacity: 0, x: 40 }}
         whileInView={{ opacity: 1, x: 0 }}
         viewport={{ once: true, margin: "-80px" }}
         transition={{ duration: 0.7 }}
       >
-        <p className="mb-3 text-xs font-semibold tracking-widest text-sky-300">هواشناسی هوشمند</p>
+        <p className="mb-3 text-xs font-semibold tracking-widest text-yellow-300">هواشناسی</p>
         <h2 className="text-3xl font-black leading-tight text-white md:text-4xl">
-          کارواش بروید، <span className="cc-text-gradient">بدون نگرانی از باران</span>
+          کارواش، <span className="cc-text-gradient">بدون ترس از باران</span>
         </h2>
         <p className="mt-4 text-sm leading-8 text-slate-200 md:text-base">
-          مراقب خودرو پیش‌بینی هوای شهر شما را هر روز بررسی می‌کند. وقتی تا یک هفته آینده بارانی در کار نباشد،
-          پیامک می‌دهیم که وقت کارواش است؛ دیگر حمام ماشین با یک رگبار هدر نمی‌رود.
+          اگر تا یک هفته آینده در شهر شما باران نبارد، پیامک می‌دهیم که وقت کارواش است.
         </p>
-        <div className="mt-6 grid grid-cols-7 gap-1.5">
+        <div className="mt-6 flex gap-1.5">
           {WEEK.map((d, i) => (
             <motion.div
               key={d}
@@ -498,9 +464,9 @@ export function CarWashWeather() {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ delay: 0.2 + i * 0.07 }}
-              className="flex flex-col items-center gap-1 rounded-xl border border-white/10 bg-white/[0.06] py-2 text-[10px] text-slate-300"
+              className="flex w-11 flex-col items-center gap-1 rounded-xl border border-white/10 bg-white/[0.07] py-2 text-[11px] text-slate-200"
             >
-              <span className="text-lg leading-none">☀️</span>
+              <span className="text-base leading-none">☀️</span>
               {d}
             </motion.div>
           ))}
@@ -509,27 +475,106 @@ export function CarWashWeather() {
           initial={{ opacity: 0, scale: 0.9, y: 20 }}
           whileInView={{ opacity: 1, scale: 1, y: 0 }}
           viewport={{ once: true }}
-          transition={{ delay: 0.8, type: "spring", stiffness: 180, damping: 16 }}
-          className="mt-6 max-w-sm rounded-2xl rounded-br-sm border border-white/10 bg-[#3c414b]/90 p-4 shadow-xl"
+          transition={{ delay: 0.7, type: "spring", stiffness: 180, damping: 16 }}
+          className="mt-6 max-w-sm rounded-2xl rounded-br-sm border border-white/10 bg-[#2c3a5c]/90 p-4 shadow-xl"
         >
           <div className="flex items-center gap-2 text-[11px] text-slate-300">
-            <MessageSquareText className="size-4 text-emerald-300" /> پیامک · مراقب خودرو
+            <MessageSquareText className="size-4 text-yellow-300" /> پیامک
           </div>
           <p className="mt-2 text-sm leading-7 text-white">
-            هوای تهران تا یک هفته آینده آفتابی و بدون باران پیش‌بینی شده؛ با خیال راحت پژو ۲۰۶ شما را به کارواش
-            ببرید، حمامش هدر نمی‌رود!
+            هوای تهران تا یک هفته آفتابی است؛ وقت خوبی برای کارواش پژو ۲۰۶ شماست.
           </p>
         </motion.div>
       </motion.div>
       <motion.div
-        initial={{ opacity: 0, scale: 0.92 }}
+        initial={{ opacity: 0, scale: 0.94 }}
         whileInView={{ opacity: 1, scale: 1 }}
         viewport={{ once: true, margin: "-80px" }}
         transition={{ duration: 0.8 }}
-        className="rounded-[28px] border border-white/10 bg-gradient-to-b from-sky-400/15 to-white/[0.03] p-6"
+        className="rounded-[28px] border border-white/10 bg-white/[0.04] p-2 shadow-[0_30px_80px_-30px_rgba(59,130,246,0.6)]"
       >
-        <LottieSlot src="/lottie/car-wash.json" className="aspect-[16/10] w-full" fallback={<CarWashFallback />} />
+        <CarWashPhoto />
       </motion.div>
+    </div>
+  );
+}
+
+/* ---------------- فروشندگان: لینک فروشگاه یا محصول به محصول ---------------- */
+export function SellerSection({ ctaHref }: { ctaHref: string }) {
+  const options = [
+    { icon: Link2, title: "لینک فروشگاه", text: "آدرس سایت یا پیج اینستاگرام فروشگاه خود را ثبت کنید." },
+    { icon: PackagePlus, title: "محصول به محصول", text: "لینک، قیمت و عکس هر محصول را جدا اضافه کنید." },
+  ];
+  const samples = [
+    { icon: Droplets, title: "روغن موتور ۵W-30" },
+    { icon: Disc3, title: "لنت ترمز جلو" },
+    { icon: BatteryCharging, title: "باتری ۶۰ آمپر" },
+    { icon: Sparkles, title: "واکس بدنه" },
+  ];
+  return (
+    <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-2">
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, margin: "-80px" }}
+        transition={{ duration: 0.7 }}
+      >
+        <p className="mb-3 text-xs font-semibold tracking-widest text-yellow-300">برای فروشندگان</p>
+        <h2 className="text-3xl font-black leading-tight text-white md:text-4xl">
+          فروشنده لوازم خودرو هستید؟ <span className="cc-text-gradient">اینجا دیده شوید</span>
+        </h2>
+        <p className="mt-4 text-sm leading-8 text-slate-200 md:text-base">
+          فروشگاه یا محصولات شما در فروشگاه مراقب خودرو، جلوی چشم صاحبان خودرو قرار می‌گیرد.
+        </p>
+        <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          {options.map((o) => (
+            <div key={o.title} className="rounded-2xl border border-white/10 bg-white/[0.06] p-4">
+              <span className="flex size-10 items-center justify-center rounded-xl bg-yellow-400 text-slate-900">
+                <o.icon className="size-5" />
+              </span>
+              <p className="mt-3 font-bold text-white">{o.title}</p>
+              <p className="mt-1 text-sm leading-6 text-slate-300">{o.text}</p>
+            </div>
+          ))}
+        </div>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <a
+            href={ctaHref}
+            className="inline-flex h-11 items-center gap-2 rounded-xl bg-yellow-400 px-6 font-bold text-slate-900 shadow-[0_10px_30px_-10px_rgba(250,204,21,0.8)] transition hover:bg-yellow-300"
+          >
+            <Store className="size-5" /> فروشنده شوید
+          </a>
+          <a
+            href="/shop"
+            className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/20 px-6 text-white transition hover:bg-white/10"
+          >
+            دیدن فروشگاه
+          </a>
+        </div>
+      </motion.div>
+
+      <div className="grid grid-cols-2 gap-3">
+        {samples.map((p, i) => (
+          <motion.div
+            key={p.title}
+            initial={{ opacity: 0, y: 40, rotate: i % 2 ? 3 : -3 }}
+            whileInView={{ opacity: 1, y: 0, rotate: 0 }}
+            viewport={{ once: true, margin: "-60px" }}
+            transition={{ delay: i * 0.1, duration: 0.6 }}
+            className={`overflow-hidden rounded-2xl border border-white/10 bg-white/[0.06] ${i % 2 ? "translate-y-6" : ""}`}
+          >
+            <div className="flex aspect-[4/3] items-center justify-center bg-gradient-to-br from-blue-500/25 to-yellow-400/10">
+              <p.icon className="size-12 text-yellow-300" />
+            </div>
+            <div className="p-3">
+              <p className="text-sm font-semibold text-white">{p.title}</p>
+              <p className="mt-1 flex items-center gap-1 text-xs text-blue-300">
+                <ExternalLink className="size-3" /> خرید از سایت فروشنده
+              </p>
+            </div>
+          </motion.div>
+        ))}
+      </div>
     </div>
   );
 }

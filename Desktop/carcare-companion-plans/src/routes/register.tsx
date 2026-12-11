@@ -60,6 +60,7 @@ function RegisterPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
+  const [isSeller, setIsSeller] = useState(false);
   const [location, setLocation] = useState<LocationInput>({ city: null, area: "", lat: null, lng: null });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -104,7 +105,7 @@ function RegisterPage() {
       notifyAuthChanged();
       if (data.order_id)
         navigate({ to: "/checkout", search: { order: data.order_id }, replace: true });
-      else navigate({ to: "/dashboard", replace: true });
+      else navigate({ to: isSeller ? "/seller" : "/dashboard", replace: true });
     } catch (error) {
       setSubmitting(false);
       setError(persianAuthError((error as Error).message));
@@ -241,6 +242,21 @@ function RegisterPage() {
           <LocationNotice />
           <LocationFields value={location} onChange={setLocation} required />
         </div>
+
+        <label className="flex cursor-pointer items-start gap-3 rounded-2xl border bg-muted/30 p-3 text-sm">
+          <input
+            type="checkbox"
+            className="mt-1 size-4 accent-[var(--primary)]"
+            checked={isSeller}
+            onChange={(e) => setIsSeller(e.target.checked)}
+          />
+          <span>
+            <strong>فروشنده هستم</strong>
+            <span className="block text-xs text-muted-foreground">
+              فروشگاه یا محصولاتتان را در فروشگاه مراقب خودرو نمایش دهید.
+            </span>
+          </span>
+        </label>
 
         <Button type="submit" disabled={submitting} className="w-full">
           {submitting && <Loader2 className="size-4 animate-spin" />}

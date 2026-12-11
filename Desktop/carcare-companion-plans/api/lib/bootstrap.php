@@ -223,6 +223,7 @@ require __DIR__ . '/sms.php';
 require __DIR__ . '/sms_texts.php';
 require __DIR__ . '/schema.php';
 require __DIR__ . '/location.php';
+require __DIR__ . '/shop.php';
 
 set_security_headers();
 handle_cors();

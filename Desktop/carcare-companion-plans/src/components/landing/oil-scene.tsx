@@ -28,18 +28,18 @@ const FILL_Y = 268;
 const STEPS = [
   {
     icon: Droplets,
-    title: "هر سرویس را در چند ثانیه ثبت کنید",
-    text: "تعویض روغن، فیلتر، لنت یا تسمه تایم را با تاریخ شمسی، کیلومتر و هزینه ثبت کنید. تاریخچه کامل همیشه همراه شماست.",
+    title: "سرویس را ثبت کنید",
+    text: "تاریخ، کیلومتر و هزینه؛ در چند ثانیه.",
   },
   {
     icon: Gauge,
-    title: "کارکرد شما خودکار تخمین زده می‌شود",
-    text: "از روی دو سرویس آخر، میانگین کارکرد روزانه محاسبه می‌شود تا بدانید دقیقاً کی به موعد بعدی می‌رسید.",
+    title: "موعد بعدی محاسبه می‌شود",
+    text: "از روی کارکرد روزانه شما.",
   },
   {
     icon: MessageSquareText,
-    title: "قبل از موعد، پیامک می‌گیرید",
-    text: "سه روز مانده به سررسید بیمه و معاینه فنی، یا حدود ۵۰۰ کیلومتر مانده به سرویس بعدی، پیامک یادآور برایتان ارسال می‌شود.",
+    title: "پیامک می‌گیرید",
+    text: "قبل از موعد سرویس، بیمه و معاینه فنی.",
   },
 ];
 
@@ -102,12 +102,12 @@ export function OilScene() {
     <section ref={ref} id="services" className="relative h-[340vh]" aria-label="نحوه کار مراقب خودرو">
       <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden pt-14 lg:pt-0">
         <div
-          className={`pointer-events-none absolute inset-0 transition-opacity duration-700 bg-[radial-gradient(circle_at_30%_55%,oklch(0.75_0.12_70/0.22),transparent_55%)] ${running ? "opacity-40" : "opacity-100"}`}
+          className={`pointer-events-none absolute inset-0 transition-opacity duration-700 bg-[radial-gradient(circle_at_30%_55%,oklch(0.75_0.12_95/0.22),transparent_55%)] ${running ? "opacity-40" : "opacity-100"}`}
         />
         <div className="mx-auto grid w-full max-w-6xl items-center gap-6 px-4 lg:grid-cols-2 lg:gap-12">
           {/* متن مراحل */}
           <div className="order-2 mt-8 lg:order-1 lg:mt-0">
-            <p className="mb-3 text-xs font-semibold tracking-widest text-amber-300">چطور کار می‌کند؟</p>
+            <p className="mb-3 text-xs font-semibold tracking-widest text-yellow-300">چطور کار می‌کند؟</p>
             <h2 className="text-xl font-black leading-tight text-white md:text-4xl">
               مثل یک <span className="cc-text-gradient">مکانیک شخصی</span> که هیچ‌چیز را فراموش نمی‌کند
             </h2>
@@ -120,13 +120,13 @@ export function OilScene() {
                     key={s.title}
                     className={`relative flex gap-4 rounded-2xl border p-3 transition-all duration-500 md:p-4 ${
                       active
-                        ? "border-amber-300/40 bg-white/[0.09] shadow-[0_10px_50px_-15px_rgba(245,158,11,0.55)]"
+                        ? "border-yellow-300/40 bg-white/[0.09] shadow-[0_10px_50px_-15px_rgba(250,204,21,0.55)]"
                         : "border-white/10 bg-white/[0.04] opacity-60"
                     }`}
                   >
                     <span
                       className={`flex size-10 shrink-0 items-center justify-center rounded-xl transition-colors duration-500 ${
-                        active ? "bg-amber-400 text-zinc-900" : done ? "bg-emerald-500/20 text-emerald-300" : "bg-white/10 text-slate-300"
+                        active ? "bg-yellow-400 text-zinc-900" : done ? "bg-emerald-500/20 text-emerald-300" : "bg-white/10 text-slate-300"
                       }`}
                     >
                       <s.icon className="size-5" />
@@ -199,11 +199,11 @@ export function OilScene() {
 
               {/* گیج سطح روغن */}
               <div className="hidden w-14 shrink-0 flex-col items-center gap-2 pb-12 sm:flex">
-                <motion.span className="font-display tabular-nums text-sm font-black text-amber-200">{percent}</motion.span>
+                <motion.span className="font-display tabular-nums text-sm font-black text-yellow-200">{percent}</motion.span>
                 <div className="relative h-56 w-4 overflow-hidden rounded-full border border-white/20 bg-black/25 shadow-inner">
                   <motion.div
                     style={{ scaleY: level, originY: 1 }}
-                    className="absolute inset-0 rounded-full bg-gradient-to-t from-amber-800 via-amber-500 to-yellow-200 shadow-[0_0_18px_rgba(245,158,11,0.6)]"
+                    className="absolute inset-0 rounded-full bg-gradient-to-t from-yellow-800 via-yellow-500 to-yellow-200 shadow-[0_0_18px_rgba(250,204,21,0.6)]"
                   />
                   <span className="absolute inset-x-0 top-[8%] h-px bg-emerald-300/80" />
                   <span className="absolute inset-x-0 bottom-[12%] h-px bg-rose-300/80" />
@@ -228,14 +228,14 @@ export function OilScene() {
             <motion.div
               animate={running ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 20, scale: 0.9 }}
               transition={{ type: "spring", stiffness: 220, damping: 18 }}
-              className="absolute inset-x-0 -bottom-10 mx-auto flex w-fit origin-bottom scale-[0.85] items-center gap-3 rounded-2xl border border-emerald-400/30 bg-[#2f343c]/95 px-4 py-3 shadow-[0_20px_60px_-15px_rgba(16,185,129,0.55)] backdrop-blur-xl sm:scale-100 lg:-bottom-6"
+              className="absolute inset-x-0 -bottom-10 mx-auto flex w-fit origin-bottom scale-[0.85] items-center gap-3 rounded-2xl border border-emerald-400/30 bg-[#26334f]/95 px-4 py-3 shadow-[0_20px_60px_-15px_rgba(16,185,129,0.55)] backdrop-blur-xl sm:scale-100 lg:-bottom-6"
             >
               <span className="flex size-9 items-center justify-center rounded-xl bg-emerald-500/20 text-emerald-300">
                 <BellRing className="size-5" />
               </span>
               <div>
                 <p className="text-sm font-bold text-white">سرویس روغن ثبت شد</p>
-                <p className="text-xs text-slate-300">یادآور بعدی: ۵٬۰۰۰ کیلومتر دیگر (حدود ۹۴ روز با کارکرد فعلی)</p>
+                <p className="text-xs text-slate-300">یادآور بعدی: ۵٬۰۰۰ کیلومتر دیگر</p>
               </div>
             </motion.div>
           </motion.div>
@@ -243,7 +243,7 @@ export function OilScene() {
 
         {/* نوار پیشرفت صحنه */}
         <div className="absolute bottom-6 left-1/2 h-1 w-40 -translate-x-1/2 overflow-hidden rounded-full bg-white/15">
-          <motion.div style={{ scaleX: scrollYProgress, originX: 1 }} className="h-full bg-gradient-to-l from-amber-400 to-cyan-400" />
+          <motion.div style={{ scaleX: scrollYProgress, originX: 1 }} className="h-full bg-gradient-to-l from-yellow-400 to-blue-400" />
         </div>
       </div>
     </section>
