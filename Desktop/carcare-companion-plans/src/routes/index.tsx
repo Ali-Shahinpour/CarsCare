@@ -14,6 +14,7 @@ import {
   FeatureGrid,
   ResaleBanner,
   CarWashWeather,
+  SellerSection,
   RoadJourney,
   ScrollProgress,
   SectionTitle,
@@ -46,6 +47,7 @@ const NAV = [
   { href: "#features", label: "امکانات" },
   { href: "#journey", label: "مسیر خودرو" },
   { href: "#plans", label: "پلن‌ها" },
+  { href: "/shop", label: "فروشگاه" },
 ];
 
 function Landing() {
@@ -67,7 +69,7 @@ function Landing() {
   useMotionValueEvent(scrollY, "change", (v) => setScrolled(v > 40));
 
   const primaryCta = session ? (
-    <Button asChild size="lg" className="h-12 rounded-2xl px-7 text-base shadow-[0_0_40px_-5px_rgba(34,211,238,0.7)]">
+    <Button asChild size="lg" className="h-12 rounded-2xl px-7 text-base shadow-[0_0_40px_-5px_rgba(59,130,246,0.7)]">
       <Link to="/dashboard">
         <LayoutDashboard className="size-5" /> ورود به داشبورد
       </Link>
@@ -76,7 +78,7 @@ function Landing() {
     <Button
       size="lg"
       onClick={goFree}
-      className="group h-12 rounded-2xl px-7 text-base shadow-[0_0_40px_-5px_rgba(34,211,238,0.7)]"
+      className="group h-12 rounded-2xl px-7 text-base shadow-[0_0_40px_-5px_rgba(59,130,246,0.7)]"
     >
       رایگان شروع کنید
       <ArrowLeft className="size-5 transition-transform group-hover:-translate-x-1" />
@@ -91,12 +93,12 @@ function Landing() {
       <header
         className={cn(
           "fixed inset-x-0 top-0 z-50 transition-all duration-500",
-          scrolled ? "border-b border-white/10 bg-[#2e323a]/75 backdrop-blur-xl" : "bg-transparent",
+          scrolled ? "border-b border-white/10 bg-[#1f2b45]/75 backdrop-blur-xl" : "bg-transparent",
         )}
       >
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
           <Link to="/" className="flex items-center gap-2 font-bold text-white">
-            <span className="relative flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-blue-600 text-white shadow-[0_0_24px_rgba(34,211,238,0.6)]">
+            <span className="relative flex size-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-400 to-blue-600 text-white shadow-[0_0_24px_rgba(59,130,246,0.6)]">
               <Car className="size-5" />
             </span>
             <span className="text-base">مراقب خودرو</span>
@@ -153,10 +155,9 @@ function Landing() {
             kicker="امکانات"
             title={
               <>
-                هر چیزی که خودرو برای <span className="cc-text-gradient">عمر طولانی</span> لازم دارد
+                هر چیزی که برای <span className="cc-text-gradient">نگهداری خودرو</span> لازم دارید
               </>
             }
-            text="از اولین سرویس تا آخرین تمدید بیمه؛ مراقب خودرو کنار شماست."
           />
           <FeatureGrid />
         </section>
@@ -171,7 +172,7 @@ function Landing() {
             className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-cover bg-center opacity-35"
             style={{ backgroundImage: "url('/images/dashboard-gauges.jpg')" }}
           />
-          <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-gradient-to-b from-[#30343c]/40 via-[#2c3038]/80 to-[#2b2f37]" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[520px] bg-gradient-to-b from-[#22304d]/40 via-[#1f2b45]/80 to-[#1f2b45]" />
           <SectionTitle
             kicker="مسیر خودروی شما"
             title={
@@ -179,7 +180,6 @@ function Landing() {
                 ۶۰ هزار کیلومتر، <span className="cc-text-gradient">بدون حتی یک فراموشی</span>
               </>
             }
-            text="اسکرول کنید و ببینید در طول مسیر، مراقب خودرو چه زمانی به شما خبر می‌دهد."
           />
           <RoadJourney />
         </section>
@@ -196,9 +196,12 @@ function Landing() {
                 همه‌چیز در <span className="cc-text-gradient">یک نگاه</span>
               </>
             }
-            text="خودروها، سررسیدها، هزینه‌ها و پیامک‌ها؛ در داشبوردی که از دیدنش لذت می‌برید."
           />
           <DashboardPreview />
+        </section>
+
+        <section id="sellers" className="relative scroll-mt-20 px-4 py-24">
+          <SellerSection ctaHref={session ? "/seller" : "/register"} />
         </section>
 
         <section className="mx-auto max-w-6xl px-4 pb-24 pt-10">
@@ -206,11 +209,11 @@ function Landing() {
         </section>
 
         <section id="plans" className="relative mx-auto max-w-6xl scroll-mt-20 px-4 pb-24">
-          <div className="pointer-events-none absolute inset-x-0 top-20 -z-0 mx-auto h-72 max-w-3xl rounded-full bg-cyan-500/10 blur-3xl" />
+          <div className="pointer-events-none absolute inset-x-0 top-20 -z-0 mx-auto h-72 max-w-3xl rounded-full bg-blue-500/10 blur-3xl" />
           <SectionTitle
             kicker="پلن‌ها و قیمت‌ها"
-            title="سرمایه‌گذاری کوچک، آرامش بزرگ"
-            text="با پلن رایگان شروع کنید یا پلن پولی و مدت آن (۱، ۳، ۶ یا ۱۲ ماه) را انتخاب کنید."
+            title="پلن مناسب خود را انتخاب کنید"
+            text="رایگان شروع کنید؛ پلن‌های ۱، ۳، ۶ و ۱۲ ماهه."
           />
           <div className="relative">
             <PlanPicker onFree={goFree} onPaid={goPaid} freeLabel="شروع رایگان" paidLabel="انتخاب و ثبت‌نام" />
@@ -223,23 +226,20 @@ function Landing() {
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="cc-glow-border cc-noise relative isolate mx-auto max-w-5xl overflow-hidden rounded-[32px] border border-white/10 bg-[#2f343c] p-10 text-center md:p-16"
+            className="cc-glow-border cc-noise relative isolate mx-auto max-w-5xl overflow-hidden rounded-[32px] border border-white/10 bg-[#26334f] p-10 text-center md:p-16"
           >
             <div
               className="absolute inset-0 -z-10 bg-cover bg-center"
               style={{ backgroundImage: "url('/images/mercedes-white-sunset.jpg')" }}
             />
-            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#262a31]/95 via-[#262a31]/75 to-[#262a31]/40" />
-            <div className="pointer-events-none absolute -top-24 left-1/2 size-80 -translate-x-1/2 rounded-full bg-cyan-500/20 blur-3xl" />
-            <Sparkles className="relative mx-auto size-8 text-amber-300" />
+            <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#172038]/95 via-[#172038]/75 to-[#172038]/40" />
+            <div className="pointer-events-none absolute -top-24 left-1/2 size-80 -translate-x-1/2 rounded-full bg-blue-500/20 blur-3xl" />
+            <Sparkles className="relative mx-auto size-8 text-yellow-300" />
             <h2 className="relative mt-4 text-3xl font-black text-white md:text-5xl">
-              همین امروز خودرویتان را <span className="cc-text-gradient">بیمه فراموشی</span> کنید
+              از امروز، <span className="cc-text-gradient">هیچ موعدی</span> را فراموش نکنید
             </h2>
-            <p className="relative mx-auto mt-4 max-w-xl text-sm leading-7 text-slate-400 md:text-base">
-              در چند دقیقه خودرو و سرویس‌های گذشته را ثبت کنید؛ بقیه‌اش با ماست.
-            </p>
             <div className="relative mx-auto mt-6 flex w-fit">
-              <CheckList items={["پلن رایگان برای همیشه", "بدون نیاز به کارت بانکی", "لغو در هر زمان"]} />
+              <CheckList items={["پلن رایگان", "بدون کارت بانکی"]} />
             </div>
             <div className="relative mt-8 flex justify-center">{primaryCta}</div>
           </motion.div>
