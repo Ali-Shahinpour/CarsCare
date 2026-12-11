@@ -14,6 +14,7 @@ import {
   Store,
 } from "lucide-react";
 import { CarWashPhoto } from "./car-wash-photo";
+import { PHOTOS, fallbackOnError, photoSrcSet, photoUrl } from "./photos";
 
 const NAVY = "text-[#13213c]";
 
@@ -95,7 +96,7 @@ export function Features() {
 /* ---------------- یادآورها: گالری افقی با اسکرول ---------------- */
 const REMINDERS = [
   { img: "/images/oil-pour.jpg", tag: "تعویض روغن", title: "۵۰۰ کیلومتر مانده به موعد", sms: "پیامک: حدود ۵۰۰ کیلومتر تا تعویض روغن مانده است." },
-  { img: "/images/mercedes-white-sunset.jpg", tag: "بیمه ثالث", title: "۳ روز مانده به سررسید", sms: "پیامک: سررسید بیمه ثالث ۳ روز دیگر است." },
+  { img: photoUrl(PHOTOS.insurance, 840, 1120), srcSet: photoSrcSet(PHOTOS.insurance, [420, 840, 1260], 4 / 3), onError: fallbackOnError(PHOTOS.insurance), tag: "بیمه ثالث", title: "۳ روز مانده به سررسید", sms: "پیامک: سررسید بیمه ثالث ۳ روز دیگر است." },
   { img: "/images/inspection-center.jpg", tag: "معاینه فنی", title: "با لینک نزدیک‌ترین مراکز", sms: "پیامک: اعتبار معاینه فنی رو به پایان است." },
   { img: "/images/dashboard-gauges.jpg", tag: "سرویس دوره‌ای", title: "بر اساس کارکرد واقعی", sms: "پیامک: موعد سرویس دوره‌ای نزدیک است." },
   { img: "/images/car-wash.jpg", tag: "کارواش", title: "وقتی یک هفته باران نمی‌آید", sms: "پیامک: هوا تا هفته آینده آفتابی است." },
@@ -129,7 +130,15 @@ export function ReminderGallery() {
           <motion.div style={{ x }} className="flex w-max gap-5 pr-[max(0px,calc((100vw-72rem)/2))]">
             {REMINDERS.map((r, i) => (
               <article key={r.tag} className="group relative h-[52svh] min-h-[340px] w-[78vw] max-w-[420px] shrink-0 overflow-hidden rounded-2xl">
-                <img src={r.img} alt={r.tag} loading="lazy" className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105" />
+                <img
+                  src={r.img}
+                  srcSet={"srcSet" in r ? r.srcSet : undefined}
+                  sizes="(min-width: 540px) 420px, 78vw"
+                  onError={"onError" in r ? r.onError : undefined}
+                  alt={r.tag}
+                  loading="lazy"
+                  className="absolute inset-0 size-full object-cover transition duration-700 group-hover:scale-105"
+                />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0b1426] via-[#0b1426]/40 to-transparent" />
                 <span className="absolute right-4 top-4 font-display text-5xl font-black text-white/25">
                   {String(i + 1).padStart(2, "0").replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)] ?? d)}
@@ -204,7 +213,10 @@ export function DashboardBand({ ctaHref }: { ctaHref: string }) {
   return (
     <div ref={ref} className="relative isolate overflow-hidden bg-[#05070c]">
       <motion.img
-        src="/images/dashboard-gauges.jpg"
+        src={photoUrl(PHOTOS.dashboard, 1920)}
+        srcSet={photoSrcSet(PHOTOS.dashboard, [960, 1600, 2400])}
+        sizes="100vw"
+        onError={fallbackOnError(PHOTOS.dashboard)}
         alt="داشبورد خودرو"
         loading="lazy"
         style={{ y, scale: 1.18 }}

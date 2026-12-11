@@ -2,6 +2,7 @@ import { useRef, type ReactNode } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { Check } from "lucide-react";
 import { Mascot } from "./mascot";
+import { PHOTOS, photoBackground } from "./photos";
 
 /** بخش اول: عکس تمام‌عرض، تیتر، توضیح و آدمکی که به سمت متن راه می‌رود */
 export function Hero({ children }: { children?: ReactNode }) {
@@ -15,7 +16,7 @@ export function Hero({ children }: { children?: ReactNode }) {
     <section ref={ref} className="relative isolate overflow-hidden bg-[#0f1a30]" aria-label="مراقب خودرو">
       <motion.div
         className="absolute inset-0 -z-10 bg-cover bg-[center_62%]"
-        style={{ backgroundImage: "url('/images/mercedes-sunset.jpg')", y: bgY, scale: bgScale }}
+        style={{ backgroundImage: photoBackground(PHOTOS.hero, 2400), y: bgY, scale: bgScale }}
       />
       {/* تیرگی سمت متن (راست) برای خوانایی؛ سمت چپ عکس آزاد می‌ماند */}
       <div className="absolute inset-0 -z-10 bg-gradient-to-l from-[#0f1a30] via-[#0f1a30]/80 to-[#0f1a30]/10" />

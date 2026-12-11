@@ -15,6 +15,7 @@ import {
   SectionHeading,
   SellerSection,
 } from "@/components/landing/sections";
+import { PHOTOS, fallbackOnError, photoSrcSet, photoUrl } from "@/components/landing/photos";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/")({
@@ -211,7 +212,10 @@ function Landing() {
         {/* دعوت به ثبت‌نام */}
         <section className="relative isolate overflow-hidden bg-[#0f1a30] px-5 py-24">
           <img
-            src="/images/mercedes-white-sunset.jpg"
+            src={photoUrl(PHOTOS.cta, 1920)}
+            srcSet={photoSrcSet(PHOTOS.cta, [960, 1600, 2400])}
+            sizes="100vw"
+            onError={fallbackOnError(PHOTOS.cta)}
             alt=""
             loading="lazy"
             className="absolute inset-0 -z-10 size-full object-cover opacity-60"
